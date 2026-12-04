@@ -5,7 +5,7 @@
  * Thêm file mới (js, json, ảnh, âm thanh…) thì thêm vào PRECACHE
  * (chạy `npm test` để kiểm tra danh sách không thiếu/thừa file).
  */
-const CACHE_VERSION = 'v1.1.0';
+const CACHE_VERSION = 'v1.2.0';
 const CACHE_NAME = `toan-lop-2-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -42,6 +42,7 @@ const PRECACHE = [
   './js/ui/history.js',
   './js/ui/settings.js',
   './js/ui/piggy.js',
+  './js/ui/reward-choice.js',
   './data/questions/geometry.json',
   './data/questions/statistics.json',
   './assets/fonts/nunito-latin-400-normal.woff2',

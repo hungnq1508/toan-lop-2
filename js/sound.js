@@ -154,6 +154,12 @@ const SYNTH = {
     });
     tone(NOTE.E6, 0.95, 0.5, { type: 'sine', vol: 0.3 });
   },
+  /** Phút chơi: "bíp bíp" kiểu máy chơi game + tiếng chuông đồng hồ ngắn */
+  playtime() {
+    [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((f, i) => tone(f, i * 0.1, 0.12, { type: 'square', vol: 0.14 }));
+    tone(NOTE.G6, 0.45, 0.12, { type: 'square', vol: 0.12 });
+    tone(NOTE.C6 * 2, 0.6, 0.6, { type: 'triangle', vol: 0.3 });
+  },
   /** Ngôi sao bay */
   star() {
     tone(NOTE.C6, 0, 0.12, { vol: 0.2 });
@@ -161,7 +167,7 @@ const SYNTH = {
   },
 };
 
-/** Phát âm theo tên: correct | wrong | tap | streak | win | good | fail | star | coin */
+/** Phát âm theo tên: correct | wrong | tap | streak | win | good | fail | star | coin | playtime */
 export function play(name) {
   if (!getSettings().sound) return;
   if (!ensureContext()) return;

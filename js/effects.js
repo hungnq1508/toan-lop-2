@@ -6,7 +6,7 @@ import confetti from './lib/confetti.module.js';
 import { play } from './sound.js';
 import { mascot } from './mascot.js';
 import { esc } from './visuals.js';
-import { formatVnd } from './bonus.js';
+import { formatVnd, formatMinutes } from './bonus.js';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,15 +92,36 @@ export function badgePopup(badge) {
   );
 }
 
-/** Tiền thưởng: đồng xu rơi vào ống heo + "leng keng" (≤ 3 giây, chạm để bỏ qua). */
-export function piggyPopup(amount, balance) {
-  play('coin');
-  const coins = reduceMotion() ? '' : [0, 1, 2].map((i) => `<span class="fx-coin" style="animation-delay:${i * 0.3}s">🪙</span>`).join('');
+/**
+ * Phần thưởng vừa nhận (≤ 3 giây, chạm để bỏ qua; tôn trọng tắt âm thanh và giảm chuyển động).
+ *   - Chọn tiền / chỉ có tiền: đồng xu rơi vào ống heo + "leng keng".
+ *   - Chọn phút chơi / chỉ có phút: tay cầm 🎮 và đồng hồ ⏱.
+ * @param {{choice:'money'|'minutes', amount:number, minutes:number}} got  phần vừa nhận
+ * @param {{money:number, minutes:number}} balances  số dư sau khi nhận
+ * @param {{money:boolean, minutes:boolean}} modes  loại thưởng đang bật (loại tắt thì không nhắc tới)
+ */
+export function rewardPopup(got, balances, modes = { money: true, minutes: true }) {
+  const playtime = got.choice === 'minutes';
+  const money = modes.money && got.amount > 0 ? formatVnd(got.amount) : '';
+  const mins = modes.minutes && got.minutes > 0 ? `${got.minutes} phút chơi` : '';
+  const parts = (playtime ? [mins, money] : [money, mins]).filter(Boolean);
+  const piggy = modes.money ? `Ống heo: <b>${formatVnd(balances.money)}</b>` : '';
+  const store = modes.minutes ? `Kho phút: <b>${esc(formatMinutes(balances.minutes))}</b>` : '';
+  const subs = (playtime ? [store, piggy] : [piggy, store]).filter(Boolean);
+  const still = reduceMotion();
+  let art;
+  if (playtime) {
+    play('playtime');
+    art = `<div class="fx-play-wrap ${still ? 'still' : ''}"><span class="fx-pad">🎮</span><span class="fx-clock">⏱</span></div>`;
+  } else {
+    play('coin');
+    const coins = still ? '' : [0, 1, 2].map((i) => `<span class="fx-coin" style="animation-delay:${i * 0.3}s">🪙</span>`).join('');
+    art = `<div class="fx-piggy-wrap">${coins}<div class="fx-piggy">🐷</div></div>`;
+  }
   return overlay(
-    `<div class="fx-piggy-wrap">${coins}<div class="fx-piggy">🐷</div></div>
-     <div class="fx-title">Bé được thưởng ${formatVnd(amount)}!</div>
-     <div class="fx-sub">Ống heo đang có <b>${formatVnd(balance)}</b></div>`,
-    { ms: 3000, cls: 'fx-small fx-bonus' },
+    `${art}<div class="fx-title">Bé nhận được ${parts.join(' và ')}!</div>
+     <div class="fx-sub">${subs.join(' · ')}</div>`,
+    { ms: 3000, cls: `fx-small fx-bonus ${playtime ? 'fx-playtime' : ''}` },
   );
 }
 

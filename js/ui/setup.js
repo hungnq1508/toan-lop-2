@@ -8,7 +8,13 @@ import { getSettings, getInProgress } from '../storage.js';
 import { TOPICS, LEVELS, MODES, MIXED } from '../topics.js';
 import { topBar, confirmDialog, esc } from './dom.js';
 import { play, unlock } from '../sound.js';
-import { bonusEnabled, rewardFor, formatVnd } from '../bonus.js';
+import { rewardModes, rewardOffers, offerText } from '../bonus.js';
+
+/** "Đạt từ 9 điểm: 💰 2.000đ hoặc 🎮 4 phút" trên thẻ Kiểm tra (chỉ ghi các loại đang bật). */
+function testRewardHtml(cfg) {
+  const text = offerText(rewardOffers({ total: cfg.count, level: cfg.level }), rewardModes());
+  return text ? `<span class="mc-bonus">Đạt từ 9 điểm: <b>${esc(text)}</b></span>` : '';
+}
 
 // Ghi nhớ lựa chọn lần trước trong phiên làm việc
 const last = { topics: [], mixed: false, count: 10, level: 1 };
@@ -54,7 +60,7 @@ export function render(root, { go }) {
           <button class="mode-card test" data-mode="test">
             <span class="mc-ico">${MODES.test.icon}</span><b>${MODES.test.name}</b>
             <span>Làm hết bài rồi bấm Nộp bài</span>
-            ${bonusEnabled() && rewardFor(cfg.count, cfg.level) ? `<span class="mc-bonus">Đạt từ 9 điểm: <b>+${formatVnd(rewardFor(cfg.count, cfg.level))}</b> 🐷</span>` : ''}</button>
+            ${testRewardHtml(cfg)}</button>
         </div>`;
     }
     root.innerHTML = `<div class="screen setup">${topBar({ back: 'back', middle: steps })}<main class="setup-main">${body}</main></div>`;

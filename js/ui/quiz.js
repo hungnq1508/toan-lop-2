@@ -339,10 +339,11 @@ export function render(root, { go, params = {} }) {
     };
     addHistory(entry);
     addStars(stars);
-    const bonus = creditBonus(entry); // tiền thưởng ống heo (0 nếu không đạt / đã cộng)
+    // Phần thưởng (null nếu không đạt / đã ghi): chờ bé chọn gói, hoặc cộng ngay khi chỉ bật một loại
+    const reward = creditBonus(entry);
     clearInProgress();
     const newBadges = evaluateBadges(entry, state.streakBadges);
-    go('result', { entry, newBadges, bonus, config: state.config, questions: state.questions });
+    go('result', { entry, newBadges, reward, config: state.config, questions: state.questions });
   }
 
   /* ---------- Sự kiện ---------- */
