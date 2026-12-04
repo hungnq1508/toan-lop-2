@@ -3,20 +3,26 @@
  *
  * Khoá (tiền tố "tl2:"):
  *   version     số phiên bản cấu trúc dữ liệu (để nâng cấp sau này)
- *   settings    { childName, sound, voice, timer, bonusEnabled, enabledTopics[], knownTopics[], lastBackupAt }
+ *   settings    { childName, sound, voice, timer, bonusEnabled, playtimeEnabled, dailyPlayLimit,
+ *                 enabledTopics[], knownTopics[], lastBackupAt }
  *   history     [ { id, startedAt, finishedAt, durationMs, topics[], level, mode, total, correct,
  *                   scorePct, stars, questions[ {text, big, visual, choices, answer, userAnswer, isCorrect, ...} ] } ]
  *                 (mới nhất ở đầu; chỉ giữ chi tiết câu hỏi của 500 bài gần nhất)
  *   inProgress  bài đang làm dở (hoặc null)
  *   badges      [ { id, count, firstAt, lastAt } ]
  *   stats       { totalStars }
- *   bonus       { ledger: [ { id, type: 'earn'|'payout', at, amount, ... } ] }   (tiền thưởng – xem js/bonus.js)
+ *   bonus       { ledger: [ giao dịch ] }   (phần thưởng tiền + phút chơi – xem js/bonus.js)
+ *                 earn:   { id: 'earn-<historyId>', type, at, historyId, count, level, topics[], score10, k,
+ *                           offers: { money: {amount, minutes}, minutes: {amount, minutes} },
+ *                           choice: null|'money'|'minutes', chosenAt, amount, minutes, auto? }
+ *                 payout: { id: 'payout-<at>', type, at, unit: 'money'|'minutes', amount, note }
  *                 (không bị "Xoá toàn bộ lịch sử" xoá; số dư luôn tính lại từ sổ giao dịch)
  */
 import { TOPICS } from './topics.js';
 
 const PREFIX = 'tl2:';
-export const DATA_VERSION = 2;
+export const DATA_VERSION = 3;
+export const DEFAULT_DAILY_PLAY_LIMIT = 60; // phút (QĐ5)
 export const MAX_DETAILED = 500;
 
 /* ---------- Lớp an toàn quanh localStorage ---------- */
@@ -63,7 +69,13 @@ function migrate() {
   // v0 → v1: chưa có dữ liệu cũ, chỉ cần ghi số phiên bản.
   // v1 → v2: thêm ống heo tiền thưởng (bắt đầu từ 0, không cộng hồi tố – quyết định D1).
   if (v < 2 && !read('bonus', null)) write('bonus', { ledger: [] });
-  // Các phiên bản sau thêm bước chuyển đổi tại đây: if (v < 3) { ... }
+  // v2 → v3: phút chơi + trả thưởng từng phần. Chuẩn hoá giao dịch cũ (payout → unit 'money';
+  //          earn → choice 'money', minutes 0). Không cộng phút chơi hồi tố. Số dư tiền giữ nguyên.
+  if (v < 3) {
+    const b = read('bonus', null);
+    if (Array.isArray(b?.ledger)) write('bonus', { ledger: b.ledger.map(normalizeTx) });
+  }
+  // Các phiên bản sau thêm bước chuyển đổi tại đây: if (v < 4) { ... }
   write('version', DATA_VERSION);
 }
 migrate();
@@ -77,7 +89,9 @@ export function defaultSettings() {
     sound: true,
     voice: true,
     timer: false,
-    bonusEnabled: true,
+    bonusEnabled: true, // thưởng tiền (giữ tên khoá cũ)
+    playtimeEnabled: true, // thưởng phút chơi điện thoại
+    dailyPlayLimit: DEFAULT_DAILY_PLAY_LIMIT, // 0 = không giới hạn
     enabledTopics: allTopicIds(),
     knownTopics: allTopicIds(),
     lastBackupAt: null,
@@ -170,41 +184,78 @@ export function addStars(n) {
   write('stats', s);
 }
 
-/* ---------- Tiền thưởng (ống heo) ---------- */
+/* ---------- Phần thưởng (ống heo + phút chơi) ---------- */
+/**
+ * Chuẩn hoá một giao dịch từ bản cũ (v2 trở về trước):
+ *   earn thiếu `choice`  → choice 'money', minutes 0 (bản cũ chỉ thưởng tiền, cộng ngay)
+ *   payout thiếu `unit`  → unit 'money'
+ * Không sửa đối tượng gốc. Giao dịch đã đúng dạng được trả về y nguyên (bản sao).
+ */
+export function normalizeTx(t) {
+  if (!t || typeof t !== 'object') return t;
+  if (t.type === 'earn' && !('choice' in t)) return { ...t, choice: 'money', minutes: 0, chosenAt: t.at };
+  if (t.type === 'earn' && t.minutes === undefined) return { ...t, minutes: 0 };
+  if (t.type === 'payout' && t.unit === undefined) return { ...t, unit: 'money' };
+  return { ...t };
+}
+
 export function getBonus() {
   const b = read('bonus', null);
-  return { ledger: Array.isArray(b?.ledger) ? b.ledger : [] };
+  return { ledger: Array.isArray(b?.ledger) ? b.ledger.map(normalizeTx) : [] };
 }
 
 export function saveBonus(bonus) {
   return write('bonus', { ledger: bonus.ledger });
 }
 
-const MAX_EARN = 10000;
-const isInt = (n) => Number.isInteger(n) && n >= 0;
+export const MAX_EARN = 10000; // tiền tối đa một bài
+export const MAX_EARN_MINUTES = 12; // phút chơi tối đa một bài
+const isInt = (n, min, max = Infinity) => Number.isInteger(n) && n >= min && n <= max;
+const validPack = (p) => !!p && isInt(p.amount, 0, MAX_EARN) && isInt(p.minutes, 0, MAX_EARN_MINUTES);
 
-/** Giao dịch hợp lệ khi khôi phục (giao dịch lỗi bị bỏ qua). */
+/** Giao dịch (đã chuẩn hoá) hợp lệ khi khôi phục; giao dịch lỗi bị bỏ qua. */
 export function validTransaction(t) {
   if (!t || typeof t.id !== 'string' || !t.id || typeof t.at !== 'number' || !Number.isFinite(t.at)) return false;
-  if (t.type === 'earn') return isInt(t.amount) && t.amount <= MAX_EARN;
-  if (t.type === 'payout') return isInt(t.amount);
+  if (t.type === 'earn') {
+    if (![null, 'money', 'minutes'].includes(t.choice)) return false;
+    if (!isInt(t.amount, 0, MAX_EARN) || !isInt(t.minutes, 0, MAX_EARN_MINUTES)) return false;
+    if (t.offers !== undefined && !(validPack(t.offers?.money) && validPack(t.offers?.minutes))) return false;
+    // Thưởng chờ chọn phải có đủ hai gói để bé chọn sau này
+    return t.choice !== null || t.offers !== undefined;
+  }
+  if (t.type === 'payout') return ['money', 'minutes'].includes(t.unit) && isInt(t.amount, 1);
   return false;
 }
 
 /**
  * Gộp hai sổ giao dịch theo `id` (đã có thì giữ bản đang có), sắp xếp theo thời gian.
- * @returns {{ledger:object[], added:object[]}}
+ * Riêng `earn`: một bên đang chờ chọn, bên kia đã chọn → lấy bản đã chọn.
+ * Giao dịch từ file cũ được chuẩn hoá trước khi gộp.
+ * @returns {{ledger:object[], added:object[], updated:object[]}}
  */
 export function mergeLedger(current, incoming) {
-  const ids = new Set(current.map((t) => t.id));
+  const ledger = current.map(normalizeTx);
+  const index = new Map(ledger.map((t, i) => [t.id, i]));
   const added = [];
-  for (const t of incoming || []) {
-    if (!validTransaction(t) || ids.has(t.id)) continue;
-    ids.add(t.id);
+  const updated = [];
+  for (const raw of incoming || []) {
+    const t = normalizeTx(raw);
+    if (!validTransaction(t)) continue;
+    if (index.has(t.id)) {
+      const i = index.get(t.id);
+      const mine = ledger[i];
+      if (mine.type === 'earn' && t.type === 'earn' && mine.choice === null && t.choice !== null) {
+        ledger[i] = t;
+        updated.push(t);
+      }
+      continue;
+    }
+    index.set(t.id, ledger.length);
+    ledger.push(t);
     added.push(t);
   }
-  const ledger = [...current, ...added].sort((a, b) => a.at - b.at);
-  return { ledger, added };
+  ledger.sort((a, b) => a.at - b.at);
+  return { ledger, added, updated };
 }
 
 /* ---------- Sao lưu / Khôi phục ---------- */
@@ -223,9 +274,9 @@ export function exportData() {
 
 /**
  * Khôi phục từ file sao lưu. Lịch sử được GỘP (không mất bài đang có),
- * huy hiệu lấy số lần lớn hơn, cài đặt lấy theo file, sổ tiền thưởng gộp theo id.
- * Nhận file v1 (chưa có `bonus`) và v2.
- * @returns {{added:number,total:number,bonusAdded:number}}
+ * huy hiệu lấy số lần lớn hơn, cài đặt lấy theo file, sổ phần thưởng gộp theo id.
+ * Nhận file v1 (chưa có `bonus`), v2 (chỉ có tiền) và v3.
+ * @returns {{added:number,total:number,bonusAdded:number,payoutAdded:number,bonusUpdated:number}}
  */
 export function importData(data) {
   if (!data || data.app !== 'toan-lop-2' || !Array.isArray(data.history)) {
@@ -258,15 +309,18 @@ export function importData(data) {
   const incoming = Array.isArray(data.bonus?.ledger) ? data.bonus.ledger : [];
   const merged = mergeLedger(getBonus().ledger, incoming);
   const bonusAdded = merged.added.filter((t) => t.type === 'earn').length;
-  if (merged.added.length) saveBonus({ ledger: merged.ledger });
+  const payoutAdded = merged.added.filter((t) => t.type === 'payout').length;
+  if (merged.added.length || merged.updated.length) saveBonus({ ledger: merged.ledger });
 
   if (data.settings) {
-    const { childName, sound, voice, timer, enabledTopics, bonusEnabled } = data.settings;
+    const { childName, sound, voice, timer, enabledTopics, bonusEnabled, playtimeEnabled, dailyPlayLimit } = data.settings;
     const patch = { childName, sound, voice, timer, enabledTopics };
     if (typeof bonusEnabled === 'boolean') patch.bonusEnabled = bonusEnabled;
+    if (typeof playtimeEnabled === 'boolean') patch.playtimeEnabled = playtimeEnabled;
+    if (Number.isInteger(dailyPlayLimit) && dailyPlayLimit >= 0) patch.dailyPlayLimit = dailyPlayLimit;
     saveSettings(patch);
   }
-  return { added: fresh.length, total: current.length + fresh.length, bonusAdded };
+  return { added: fresh.length, total: current.length + fresh.length, bonusAdded, payoutAdded, bonusUpdated: merged.updated.length };
 }
 
 /** Xin trình duyệt giữ dữ liệu lâu dài (giảm nguy cơ iOS tự xoá). */
