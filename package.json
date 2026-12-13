@@ -1,6 +1,6 @@
 {
   "name": "toan-lop-2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Bé học Toán lớp 2 – web học toán dạng bài kiểm tra ngắn (PWA, không cần máy chủ)",
   "type": "module",

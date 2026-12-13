@@ -12,7 +12,7 @@ import { shake } from '../effects.js';
 import { play } from '../sound.js';
 import { speechSupported, hasVietnameseVoice } from '../speech.js';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 /** Các mức "Giới hạn phút chơi mỗi ngày" (0 = không giới hạn). */
 const DAILY_LIMITS = [30, 45, 60, 90, 120, 0];
