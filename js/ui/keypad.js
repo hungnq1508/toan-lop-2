@@ -8,6 +8,7 @@ import { esc } from './dom.js';
 /**
  * @param {HTMLElement} host
  * @param {{maxLen?:number, unit?:string, initial?:string, onSubmit:(v:string)=>void}} opts
+ *   maxLen: số chữ số tối đa (màn làm bài truyền theo từng câu: 3, hoặc 4 với chủ đề đến 1000)
  * @returns {{ value:()=>string, setState:(cls:string)=>void, lock:()=>void, destroy:()=>void }}
  */
 export function createKeypad(host, { maxLen = 3, unit = '', initial = '', onSubmit }) {

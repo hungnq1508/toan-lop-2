@@ -690,3 +690,97 @@ button.tile { border: 0; font: inherit; color: inherit; }
   .pending-banner, .rb-ico, .fx-pad, .fx-clock { animation: none; }
   .rc-card { transition: none; }
 }
+
+/* ==========================================================================
+   Bộ sách Kết nối tri thức: nhóm chủ đề theo học kì, hình minh hoạ mới
+   ========================================================================== */
+
+/* ---------- Chọn chủ đề: nhóm Học kì 1 / Học kì 2 (vừa 14 chủ đề trên iPad) ---------- */
+.sem-groups { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1200px; }
+.sem-group { display: flex; flex-direction: column; gap: 8px; }
+.sem-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sem-head h3 { margin: 0; font-size: 26px; font-weight: 900; color: var(--muted); }
+.sem-pick {
+  min-height: 56px; padding: 6px 20px; border-radius: 999px; border: 3px solid var(--blue); background: #fff;
+  color: var(--blue); font-size: 22px; font-weight: 900; box-shadow: 0 4px 0 var(--blue-soft);
+}
+.sem-pick.on { background: var(--blue); color: #fff; }
+.sem-pick:active { transform: translateY(3px); box-shadow: none; }
+.sem-groups .topic-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 12px; }
+.sem-groups .topic-card { min-height: 64px; padding: 8px 12px; gap: 10px; font-size: 21px; line-height: 1.08; }
+.sem-groups .topic-card .tc-ico { font-size: 30px; flex-basis: 44px; height: 44px; border-radius: 14px; }
+.sem-groups .topic-card.mixed { grid-column: span 2; }
+.sem-groups .topic-card .tc-name small { font-size: 18px; }
+.sem-groups .topic-card .tc-check { width: 38px; height: 38px; font-size: 22px; top: -10px; right: -10px; }
+.setup .step-title { margin: 0 0 6px; font-size: 30px; }
+.setup .step-actions { margin-top: 16px; }
+
+/* Cài đặt / Lịch sử: tiêu đề nhóm học kì */
+.sem-title { margin: 14px 0 2px; font-size: 22px; font-weight: 900; color: var(--muted); }
+.sem-title:first-of-type { margin-top: 4px; }
+.chips-label { flex: 0 0 auto; align-self: center; font-size: 20px; font-weight: 900; color: var(--muted); min-width: 64px; }
+.chips.wrap { flex-wrap: wrap; overflow-x: visible; }
+
+/* ---------- Cân đĩa, cân đồng hồ, ca lít ---------- */
+.scale-stand { fill: #94a3b8; }
+.scale-beam { stroke: #475569; stroke-width: 10; stroke-linecap: round; }
+.scale-pivot { fill: #334155; }
+.scale-str { stroke: #64748b; stroke-width: 3; }
+.scale-pan { fill: #e2e8f0; stroke: #475569; stroke-width: 5; }
+.scale-emoji { font-size: 54px; text-anchor: middle; }
+.kg-weight path, .kg-weight rect { fill: #334155; }
+.kg-weight text { fill: #fff; font-size: 17px; font-weight: 900; text-anchor: middle; }
+.dial-plate, .dial-neck { fill: #94a3b8; }
+.dial-item { font-size: 52px; text-anchor: middle; }
+.dial-body { fill: #f87171; stroke: #b91c1c; stroke-width: 4; }
+.dial-face { fill: #fff; stroke: #7f1d1d; stroke-width: 4; }
+.dial-tick { stroke: #334155; stroke-width: 2; }
+.dial-tick.major { stroke-width: 4; }
+.dial-num { font-size: 24px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
+.dial-unit { font-size: 22px; font-weight: 900; fill: var(--muted); text-anchor: middle; }
+.dial-needle { stroke: #dc2626; stroke-width: 5; stroke-linecap: round; }
+.dial-hub { fill: #7f1d1d; }
+.jug-glass { fill: #f8fafc; stroke: #475569; stroke-width: 4; stroke-linejoin: round; }
+.jug-water { fill: #7dd3fc; }
+.jug-handle { fill: none; stroke: #475569; stroke-width: 6; stroke-linecap: round; }
+.jug-lbl { font-size: 24px; font-weight: 900; fill: #0c4a6e; text-anchor: middle; }
+
+/* ---------- Đồng hồ, tờ lịch ---------- */
+.visual-clock svg { max-width: min(300px, 34vh); }
+.clock-rim { fill: #0f766e; }
+.clock-face { fill: #fff; }
+.clock-tick { stroke: #64748b; stroke-width: 2; }
+.clock-tick.major { stroke: #0f172a; stroke-width: 4; }
+.clock-num { font-size: 23px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
+.clock-hour { stroke: #0f172a; stroke-width: 10; stroke-linecap: round; }
+.clock-minute { stroke: #dc2626; stroke-width: 6; stroke-linecap: round; }
+.clock-hub { fill: #0f172a; }
+.cal { background: #fff; border: 3px solid var(--c); border-radius: 18px; overflow: hidden; max-width: 760px; width: 100%; }
+.cal-title { background: var(--c); color: #fff; font-size: 24px; font-weight: 900; padding: 4px 12px; text-align: center; }
+.cal table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cal th { font-size: 17px; font-weight: 900; padding: 4px 2px; background: color-mix(in srgb, var(--c) 10%, white); }
+.cal td { font-size: clamp(20px, 3vh, 26px); font-weight: 900; text-align: center; padding: 2px 0; border-top: 1px solid #e2e8f0; line-height: 1.25; }
+.cal .sun { color: var(--red); }
+.cal td.mark { position: relative; }
+.cal td.mark::after { content: ''; position: absolute; inset: 1px 18%; border: 4px solid var(--orange); border-radius: 50%; }
+
+/* ---------- Khối, khối trăm – chục – đơn vị, tiền, thước, nhóm bằng nhau ---------- */
+.sd { stroke: #1e293b; stroke-width: 3; stroke-linejoin: round; }
+.sd-guide { fill: none; stroke: #1e293b; stroke-width: 2; stroke-dasharray: 6 5; opacity: 0.6; }
+.sd-lbl { font-size: 20px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
+.bk { stroke: #1e3a8a; stroke-width: 2; }
+.bk-h { fill: #bfdbfe; }
+.bk-t { fill: #93c5fd; }
+.bk-u { fill: #fde047; stroke: #a16207; }
+.bk-grid { stroke: #1e3a8a; stroke-width: 0.6; opacity: 0.55; }
+.note-val { font-size: 44px; font-weight: 900; text-anchor: middle; }
+.note-unit { font-size: 18px; font-weight: 900; text-anchor: middle; letter-spacing: 0.1em; }
+.ruler-body { fill: #fef9c3; stroke: #a16207; stroke-width: 3; }
+.ruler-tick { stroke: #1e293b; stroke-width: 2; }
+.ruler-num { font-size: 18px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+.ruler-num.big { font-size: 22px; font-weight: 900; }
+.ruler-obj { fill: #fb923c; stroke: #9a3412; stroke-width: 3; }
+.ruler-emoji { font-size: 36px; text-anchor: middle; }
+.grp-plates { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.grp-plate { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; max-width: 200px; padding: 12px 18px; border-radius: 50%; background: #fef3c7; border: 4px solid #f59e0b; }
+.grp-plate .obj { font-size: clamp(28px, 4.4vh, 40px); }

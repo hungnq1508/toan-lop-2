@@ -11,8 +11,11 @@
  *   tally      { title, rows[{label,emoji,count}] } bảng kiểm đếm
  *   marbles    { counts{red,blue,yellow} }         hộp bi
  *   bank       { bank:'geometry', id }             hình SVG trong ngân hàng câu hỏi
+ *   scale, dial, jugs, clock, calendar, solids, blocks, money, groups, ruler
+ *              → xem js/visuals-kntt.js
  */
 import { bankSvg } from './generators/geometry.js';
+import { KNTT_RENDERERS } from './visuals-kntt.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -108,6 +111,8 @@ const RENDERERS = {
   bank({ id }) {
     return bankSvg(id);
   },
+
+  ...KNTT_RENDERERS,
 };
 
 /** Vạch kiểm đếm: mỗi nhóm 5 = 4 vạch đứng + 1 vạch chéo. */

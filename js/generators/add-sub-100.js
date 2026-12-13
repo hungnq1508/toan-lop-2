@@ -1,5 +1,5 @@
 /**
- * Chủ đề 4 – Phép cộng, phép trừ trong phạm vi 100
+ * Chủ đề học kì 1 – Phép cộng, phép trừ trong phạm vi 100 (KNTT Bài 5–6, 19–24)
  * Dễ: số tròn chục, không nhớ · Vừa: có nhớ, đặt tính · Khó: 2 dấu phép tính, tìm số thiếu, so sánh.
  */
 import { randInt, pick, chance, pickForm, q, numberChoices, compareSign, COMPARE_CHOICES, TF_CHOICES, MINUS } from './utils.js';
@@ -224,7 +224,9 @@ const LEVELS = {
 
 export default {
   id: 'cong-tru-100',
-  order: 4,
+  order: 6,
+  semester: 1,
+  max: 100,
   name: 'Cộng, trừ trong phạm vi 100',
   icon: '🧮',
   color: '#ea580c',

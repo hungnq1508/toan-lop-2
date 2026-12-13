@@ -6,6 +6,7 @@
  *   topic:   'add-sub-20'            // id chủ đề (engine tự gán)
  *   level:   1 | 2 | 3               // Dễ / Vừa / Khó (engine tự gán)
  *   type:    'choice' | 'input' | 'compare' | 'truefalse'
+ *   (phép nhân viết '×', phép chia viết ':' như trong sách: 10 : 2 = 5)
  *   text:    'Tính:'                 // câu dẫn (chữ thường, ≥ 32px)
  *   big:     '8 + 7 = ?'             // (tuỳ chọn) biểu thức chữ to. '?' = ô cần điền, '□' = ô điền dấu
  *   visual:  { kind: 'objects', ... } // (tuỳ chọn) mô tả hình minh hoạ, xem js/visuals.js
@@ -19,7 +20,9 @@
  * Các hàm ở đây KHÔNG dùng DOM để có thể chạy kiểm thử bằng Node.
  */
 
+/** Giới hạn số mặc định (học kì 1). Chủ đề học kì 2 truyền `max` riêng (MAX_1000). */
 export const MAX = 100;
+export const MAX_1000 = 1000;
 export const MINUS = '−'; // dấu trừ chuẩn (U+2212) cho dễ đọc
 
 export function randInt(min, max) {
@@ -66,8 +69,8 @@ export function pickForm(forms) {
 /**
  * Tạo các lựa chọn số cho câu trắc nghiệm.
  * - `traps`: các đáp án nhiễu "có chủ ý" (ví dụ quên nhớ) được ưu tiên.
- * - Sau đó dùng các lỗi hay gặp: lệch ±1, ±10, ±2.
- * - Mọi lựa chọn nằm trong [min, max] (mặc định 0..100).
+ * - Sau đó dùng các lỗi hay gặp: lệch ±1, ±10 (±100 khi max > 100), ±2.
+ * - Mọi lựa chọn nằm trong [min, max] (mặc định 0..100; chủ đề học kì 2 truyền max 1000).
  */
 export function numberChoices(answer, traps = [], { count = 4, min = 0, max = MAX } = {}) {
   const set = new Set([answer]);
@@ -77,6 +80,7 @@ export function numberChoices(answer, traps = [], { count = 4, min = 0, max = MA
     if (ok(t)) set.add(t);
   }
   const common = shuffle([answer + 1, answer - 1, answer + 10, answer - 10]);
+  if (max > 100) common.push(...shuffle([answer + 100, answer - 100]));
   const more = shuffle([answer + 2, answer - 2, answer + 11, answer - 11, answer + 9, answer - 9]);
   for (const c of [...common, ...more]) {
     if (set.size >= count) break;
@@ -108,14 +112,15 @@ export function compareSign(a, b) {
 }
 
 /* ---------------------------------------------------------------
- * Đọc số tiếng Việt (0..100) theo cách viết trong sách giáo khoa.
+ * Đọc số tiếng Việt (0..1000) theo cách viết trong sách giáo khoa.
  * 21 → "hai mươi mốt", 15 → "mười lăm", 25 → "hai mươi lăm",
- * 10 → "mười", 70 → "bảy mươi", 100 → "một trăm".
+ * 10 → "mười", 70 → "bảy mươi", 100 → "một trăm",
+ * 105 → "một trăm linh năm", 115 → "một trăm mười lăm", 1000 → "một nghìn".
  * ------------------------------------------------------------- */
 const DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
 
-export function numberToWords(n) {
-  if (n === 100) return 'một trăm';
+/** Đọc số 0..99. */
+function twoDigitWords(n) {
   if (n < 10) return DIGITS[n];
   const t = Math.floor(n / 10);
   const u = n % 10;
@@ -126,19 +131,60 @@ export function numberToWords(n) {
   return `${tens} ${DIGITS[u]}`;
 }
 
-/** Các cách đọc SAI hay gặp, dùng làm đáp án nhiễu. */
-export function wrongReadings(n) {
+export function numberToWords(n) {
+  if (n === 1000) return 'một nghìn';
+  if (n < 100) return twoDigitWords(n);
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  const head = `${DIGITS[h]} trăm`;
+  if (r === 0) return head;
+  if (r < 10) return `${head} linh ${DIGITS[r]}`;
+  return `${head} ${twoDigitWords(r)}`;
+}
+
+/** Các cách đọc SAI hay gặp của số 0..99 (phần đuôi, chưa loại trùng). */
+function wrongTwoDigit(n) {
   const t = Math.floor(n / 10);
   const u = n % 10;
   const out = [];
-  if (u !== 0 && u !== t) out.push(numberToWords(u * 10 + t)); // đảo chữ số
+  if (t === 0) return out;
+  if (u !== 0 && u !== t) out.push(twoDigitWords(u * 10 + t)); // đảo chữ số
   if (t >= 2 && u === 1) out.push(`${DIGITS[t]} mươi một`); // "mốt" → "một"
   if (u === 5) out.push(`${t === 1 ? 'mười' : DIGITS[t] + ' mươi'} năm`); // "lăm" → "năm"
   if (t >= 2) out.push(`${DIGITS[t]} mười${u ? ' ' + (u === 5 ? 'lăm' : u === 1 ? 'một' : DIGITS[u]) : ''}`); // "mươi" → "mười"
   if (t >= 2 && u !== 0) out.push(`${DIGITS[t]} ${DIGITS[u]}`); // thiếu "mươi"
-  out.push(numberToWords(Math.min(100, n + 1)), numberToWords(Math.max(0, n - 1)));
-  if (n + 10 <= 99) out.push(numberToWords(n + 10));
-  return shuffle(out.filter((s) => s !== numberToWords(n)));
+  return out;
+}
+
+/** Các cách đọc SAI hay gặp (0..1000), dùng làm đáp án nhiễu. */
+export function wrongReadings(n) {
+  const right = numberToWords(n);
+  const out = [];
+  if (n === 1000) {
+    out.push('mười trăm', 'một trăm', 'chín trăm chín mươi chín', 'mười nghìn');
+  } else if (n < 100) {
+    out.push(...wrongTwoDigit(n));
+    out.push(numberToWords(Math.min(100, n + 1)), numberToWords(Math.max(0, n - 1)));
+    if (n + 10 <= 99) out.push(numberToWords(n + 10));
+  } else {
+    const h = Math.floor(n / 100);
+    const r = n % 100;
+    const t = Math.floor(r / 10);
+    const u = r % 10;
+    const head = `${DIGITS[h]} trăm`;
+    if (r > 0 && r < 10) {
+      out.push(`${head} ${DIGITS[u]}`); // thiếu "linh"
+      out.push(numberToWords(h * 100 + u * 10)); // 105 → "một trăm năm mươi"
+    }
+    if (r >= 10) out.push(...wrongTwoDigit(r).map((w) => `${head} ${w}`));
+    if (r === 0) out.push(numberToWords(h * 10)); // 300 → "ba mươi"
+    if (u !== h && u !== 0) out.push(numberToWords(u * 100 + t * 10 + h)); // đảo chữ số
+    if (t !== h && t !== 0) out.push(numberToWords(t * 100 + h * 10 + u));
+    for (const d of [1, -1, 10, -10, 100, -100]) {
+      if (n + d >= 0 && n + d <= 1000) out.push(numberToWords(n + d));
+    }
+  }
+  return shuffle([...new Set(out)].filter((s) => s && s !== right));
 }
 
 /* --------------------- Ngữ liệu quen thuộc với trẻ --------------------- */

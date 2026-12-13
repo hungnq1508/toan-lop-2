@@ -1,5 +1,5 @@
 /**
- * Chủ đề 6 – Thống kê và xác suất
+ * Chủ đề học kì 2 – Thống kê và xác suất (KNTT Bài 64–67)
  * - Biểu đồ tranh, bảng kiểm đếm: chủ đề & câu hỏi lấy từ data/questions/statistics.json,
  *   số lượng sinh ngẫu nhiên để không trùng lặp.
  * - Khả năng xảy ra: chắc chắn / có thể / không thể (câu tĩnh + hộp bi sinh ngẫu nhiên).
@@ -205,7 +205,9 @@ const LEVELS = {
 
 export default {
   id: 'thong-ke',
-  order: 6,
+  order: 14,
+  semester: 2,
+  max: 100,
   name: 'Thống kê – xác suất',
   icon: '📊',
   color: '#ca8a04',

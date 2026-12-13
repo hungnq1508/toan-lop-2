@@ -5,7 +5,7 @@
  * Bài dở được lưu sau mỗi thao tác để làm tiếp.
  */
 import { generateQuestions, grade, isCorrect, starsFor } from '../quiz-engine.js';
-import { getTopic, MIXED, topicName } from '../topics.js';
+import { getTopic, MIXED, topicName, inputLength } from '../topics.js';
 import { getSettings, saveInProgress, getInProgress, clearInProgress, addHistory, addStars, awardBadge } from '../storage.js';
 import { renderVisual, renderBig } from '../visuals.js';
 import { play } from '../sound.js';
@@ -155,7 +155,7 @@ export function render(root, { go, params = {} }) {
       screen.classList.add('with-keypad');
       keypad = createKeypad(area, {
         unit: qn.unit,
-        maxLen: 3,
+        maxLen: inputLength(qn),
         initial: !practice && userAns ? userAns : '',
         onSubmit: (v) => answer(v, null),
       });

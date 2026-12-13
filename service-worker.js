@@ -5,7 +5,7 @@
  * Thêm file mới (js, json, ảnh, âm thanh…) thì thêm vào PRECACHE
  * (chạy `npm test` để kiểm tra danh sách không thiếu/thừa file).
  */
-const CACHE_VERSION = 'v1.2.0';
+const CACHE_VERSION = 'v2.0.0';
 const CACHE_NAME = `toan-lop-2-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -22,6 +22,7 @@ const PRECACHE = [
   './js/bonus.js',
   './js/mascot.js',
   './js/visuals.js',
+  './js/visuals-kntt.js',
   './js/topics.js',
   './js/quiz-engine.js',
   './js/lib/confetti.module.js',
@@ -33,6 +34,13 @@ const PRECACHE = [
   './js/generators/geometry.js',
   './js/generators/statistics.js',
   './js/generators/word-problems.js',
+  './js/generators/mass-capacity.js',
+  './js/generators/time.js',
+  './js/generators/multiply-divide.js',
+  './js/generators/solids.js',
+  './js/generators/numbers-1000.js',
+  './js/generators/length-money.js',
+  './js/generators/add-sub-1000.js',
   './js/ui/dom.js',
   './js/ui/keypad.js',
   './js/ui/home.js',

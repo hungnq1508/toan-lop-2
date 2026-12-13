@@ -1,5 +1,5 @@
 /**
- * Chủ đề 2 – Tên gọi thành phần phép tính
+ * Chủ đề học kì 1 – Thành phần phép cộng, phép trừ; hơn, kém nhau bao nhiêu (KNTT Bài 3–4)
  * Số hạng – tổng; số bị trừ – số trừ – hiệu; nhiều hơn / ít hơn bao nhiêu.
  */
 import { randInt, pick, chance, pickForm, q, shuffle, numberChoices, MINUS, TF_CHOICES } from './utils.js';
@@ -127,39 +127,67 @@ function moreLessBy() {
   });
 }
 
-function findAddend() {
-  const s = randInt(20, 100);
-  const a = randInt(5, s - 5);
-  const b = s - a;
+/* Mức Khó theo KNTT Bài 3–4. Dạng "tìm số hạng / số bị trừ / số trừ chưa biết"
+ * thuộc chương trình lớp 3 nên không đưa vào. */
+
+/** Phép cộng nào có tổng bằng … / phép trừ nào có hiệu bằng … */
+function whichHasResult() {
+  const isAdd = chance(0.5);
+  const target = randInt(isAdd ? 30 : 10, isAdd ? 100 : 60);
+  const exprs = new Map();
+  const make = (v) => {
+    if (isAdd) {
+      const a = randInt(5, v - 5);
+      return [`${a} + ${v - a}`, v];
+    }
+    const b = randInt(5, 100 - v);
+    return [`${v + b} ${MINUS} ${b}`, v];
+  };
+  const [right] = make(target);
+  exprs.set(right, target);
+  for (const dv of shuffle([1, -1, 10, -10, 2, -2])) {
+    if (exprs.size >= 4) break;
+    const v = target + dv;
+    if (v < (isAdd ? 12 : 1) || v > (isAdd ? 100 : 90)) continue;
+    const [e] = make(v);
+    if (!exprs.has(e)) exprs.set(e, v);
+  }
+  const word = isAdd ? 'phép cộng nào có tổng' : 'phép trừ nào có hiệu';
   return q({
-    type: 'input',
-    text: `Tổng là ${s}, một số hạng là ${a}. Số hạng còn lại là bao nhiêu?`,
-    answer: b,
-    explain: `Lấy tổng trừ số hạng đã biết: ${s} ${MINUS} ${a} = ${b}`,
+    type: 'choice',
+    text: `Trong các phép tính sau, ${word} bằng ${target}?`,
+    choices: shuffle([...exprs.keys()]),
+    answer: right,
+    explain: `${right} = ${target}`,
   });
 }
 
-function findMinuend() {
-  const n = randInt(5, 50);
-  const d = randInt(3, 100 - n);
-  const m = n + d;
+/** Hai số hơn, kém nhau bao nhiêu đơn vị. */
+function twoNumbersGap() {
+  const big = randInt(20, 99);
+  const small = randInt(5, big - 3);
+  const d = big - small;
   return q({
     type: 'input',
-    text: `Hiệu là ${d}, số trừ là ${n}. Số bị trừ là bao nhiêu?`,
-    answer: m,
-    explain: `Lấy hiệu cộng số trừ: ${d} + ${n} = ${m}`,
+    text: `Số ${big} và số ${small} hơn, kém nhau bao nhiêu đơn vị?`,
+    answer: d,
+    explain: `${big} ${MINUS} ${small} = ${d}: ${big} hơn ${small} là ${d} đơn vị, ${small} kém ${big} là ${d} đơn vị.`,
   });
 }
 
-function findSubtrahend() {
-  const m = randInt(20, 100);
-  const n = randInt(3, m - 3);
-  const d = m - n;
+/** Đúng/sai về hơn kém. */
+function trueFalseGap() {
+  const big = randInt(15, 99);
+  const small = randInt(3, big - 2);
+  const d = big - small;
+  const shown = chance(0.5) ? d : pick([d + 1, d - 1, d + 10, big + small].filter((v) => v > 0 && v <= 100 && v !== d));
+  const more = chance(0.5);
   return q({
-    type: 'input',
-    text: `Số bị trừ là ${m}, hiệu là ${d}. Số trừ là bao nhiêu?`,
-    answer: n,
-    explain: `Lấy số bị trừ trừ hiệu: ${m} ${MINUS} ${d} = ${n}`,
+    type: 'truefalse',
+    text: more ? `Số ${big} nhiều hơn số ${small} là ${shown} đơn vị.` : `Số ${small} ít hơn số ${big} là ${shown} đơn vị.`,
+    choices: TF_CHOICES,
+    answer: shown === d ? 'Đúng' : 'Sai',
+    explain: `${big} ${MINUS} ${small} = ${d}`,
   });
 }
 
@@ -188,13 +216,15 @@ function numberMoreLess() {
 const LEVELS = {
   1: [() => nameInAddition(20), () => nameInSubtraction(20), trueFalseName],
   2: [() => nameInAddition(100), () => nameInSubtraction(100), sumOf, differenceOf, [1.5, moreLessBy]],
-  3: [findAddend, findMinuend, findSubtrahend, numberMoreLess],
+  3: [whichHasResult, twoNumbersGap, trueFalseGap, [1.5, numberMoreLess]],
 };
 
 export default {
   id: 'thanh-phan',
   order: 2,
-  name: 'Tên gọi thành phần phép tính',
+  semester: 1,
+  max: 100,
+  name: 'Thành phần phép cộng, phép trừ',
   icon: '🏷️',
   color: '#7c3aed',
   generate(level) {

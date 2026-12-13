@@ -1,5 +1,5 @@
 /**
- * Chủ đề 1 – Ôn tập số đến 100
+ * Chủ đề học kì 1 – Ôn tập số đến 100 (KNTT Bài 1–2)
  * Đọc/viết số, chục – đơn vị, so sánh, số liền trước/liền sau, sắp xếp, tia số.
  */
 import {
@@ -183,18 +183,19 @@ function compareExpression() {
   });
 }
 
-function roundTenAfter() {
+/** Số nằm giữa hai số tròn chục nào (gắn với tia số, KNTT Bài 2). */
+function betweenRoundTens() {
   let n = randInt(11, 98);
   if (n % 10 === 0) n += 1;
-  const after = chance(0.6);
-  const ans = after ? Math.ceil(n / 10) * 10 : Math.floor(n / 10) * 10;
+  const lo = Math.floor(n / 10) * 10;
+  const fmt = (a) => `${a} và ${a + 10}`;
+  const wrongs = [fmt(lo - 10), fmt(lo + 10), `${lo - 10} và ${lo + 10}`].filter((w) => !/^0 và|100 và|-/.test(w) && !w.endsWith(' 110'));
   return q({
-    type: 'input',
-    text: after
-      ? `Số tròn chục liền sau của ${n} là số nào?`
-      : `Số tròn chục liền trước của ${n} là số nào?`,
-    answer: ans,
-    explain: `Số tròn chục liền ${after ? 'sau' : 'trước'} của ${n} là ${ans}.`,
+    type: 'choice',
+    text: `Trên tia số, số ${n} nằm giữa hai số tròn chục nào?`,
+    choices: textChoices(fmt(lo), wrongs.length >= 2 ? wrongs : [...wrongs, fmt(lo + 20), `${lo} và ${lo + 20}`]),
+    answer: fmt(lo),
+    explain: `${lo} < ${n} < ${lo + 10}, nên ${n} nằm giữa ${lo} và ${lo + 10}.`,
   });
 }
 
@@ -265,7 +266,7 @@ const LEVELS = {
     sortNumbers,
     compareExpression,
     () => numberLine([2, 5, 10]),
-    roundTenAfter,
+    betweenRoundTens,
     specialNumbers,
     trueFalseStructure,
   ],
@@ -274,6 +275,8 @@ const LEVELS = {
 export default {
   id: 'so-den-100',
   order: 1,
+  semester: 1,
+  max: 100,
   name: 'Ôn tập số đến 100',
   icon: '🔢',
   color: '#2563eb',

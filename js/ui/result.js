@@ -6,14 +6,18 @@ import { celebrateWin, celebrateGood, failChallenge, badgePopup, rewardPopup } f
 import { rewardModes, isBonusEligible, rewardOffers, offerText, getBonusSummary, earnedByHistory } from '../bonus.js';
 import { openRewardChoice, rewardTagHtml } from './reward-choice.js';
 import { getBadge } from '../badges.js';
-import { topicName, levelName, MODES } from '../topics.js';
+import { topicName, levelName, MODES, getTopic, SEMESTERS, topicsOfSemester } from '../topics.js';
 import { renderVisual, renderBig } from '../visuals.js';
 import { mascot } from '../mascot.js';
 import { topBar, esc, fmtDuration, fmtDate, fmtScore } from './dom.js';
 import { newQuizState } from './quiz.js';
 
 export function topicsLabel(topics) {
-  return topics.length > 1 ? `Tổng hợp (${topics.length} chủ đề)` : topicName(topics[0]);
+  if (topics.length <= 1) return topicName(topics[0]);
+  // Bài ôn cả học kì (bé bấm "Chọn cả Học kì …")
+  const sem = SEMESTERS.find((x) => topics.every((id) => getTopic(id)?.semester === x.id));
+  if (sem && topics.length === topicsOfSemester(sem.id).length) return `Ôn cả ${sem.name} (${topics.length} chủ đề)`;
+  return `Tổng hợp (${topics.length} chủ đề)`;
 }
 
 export function render(root, { go, params }) {

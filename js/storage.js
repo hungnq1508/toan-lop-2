@@ -18,7 +18,7 @@
  *                 payout: { id: 'payout-<at>', type, at, unit: 'money'|'minutes', amount, note }
  *                 (không bị "Xoá toàn bộ lịch sử" xoá; số dư luôn tính lại từ sổ giao dịch)
  */
-import { TOPICS } from './topics.js';
+import { TOPICS, LEGACY_TOPIC_IDS } from './topics.js';
 
 const PREFIX = 'tl2:';
 export const DATA_VERSION = 3;
@@ -274,7 +274,7 @@ export function exportData() {
 
 /**
  * Khôi phục từ file sao lưu. Lịch sử được GỘP (không mất bài đang có),
- * huy hiệu lấy số lần lớn hơn, cài đặt lấy theo file, sổ phần thưởng gộp theo id.
+ * huy hiệu lấy số lần lớn hơn, cài đặt lấy theo file (chủ đề: xem restoredTopics), sổ phần thưởng gộp theo id.
  * Nhận file v1 (chưa có `bonus`), v2 (chỉ có tiền) và v3.
  * @returns {{added:number,total:number,bonusAdded:number,payoutAdded:number,bonusUpdated:number}}
  */
@@ -313,14 +313,27 @@ export function importData(data) {
   if (merged.added.length || merged.updated.length) saveBonus({ ledger: merged.ledger });
 
   if (data.settings) {
-    const { childName, sound, voice, timer, enabledTopics, bonusEnabled, playtimeEnabled, dailyPlayLimit } = data.settings;
-    const patch = { childName, sound, voice, timer, enabledTopics };
+    const { childName, sound, voice, timer, bonusEnabled, playtimeEnabled, dailyPlayLimit } = data.settings;
+    const patch = { childName, sound, voice, timer, enabledTopics: restoredTopics(data.settings) };
     if (typeof bonusEnabled === 'boolean') patch.bonusEnabled = bonusEnabled;
     if (typeof playtimeEnabled === 'boolean') patch.playtimeEnabled = playtimeEnabled;
     if (Number.isInteger(dailyPlayLimit) && dailyPlayLimit >= 0) patch.dailyPlayLimit = dailyPlayLimit;
     saveSettings(patch);
   }
   return { added: fresh.length, total: current.length + fresh.length, bonusAdded, payoutAdded, bonusUpdated: merged.updated.length };
+}
+
+/**
+ * Chủ đề bật sau khi khôi phục: chủ đề file đã biết (`knownTopics` của file; file không có trường này
+ * thì coi là 7 chủ đề ban đầu) lấy theo file; chủ đề file chưa biết (thêm ở bản sau) giữ trạng thái
+ * theo máy hiện tại – để file cũ không tắt mất các chủ đề mới.
+ */
+export function restoredTopics(fileSettings) {
+  const current = getSettings().enabledTopics;
+  const fileEnabled = Array.isArray(fileSettings?.enabledTopics) ? fileSettings.enabledTopics : null;
+  if (!fileEnabled) return current;
+  const fileKnown = new Set(Array.isArray(fileSettings.knownTopics) ? fileSettings.knownTopics : LEGACY_TOPIC_IDS);
+  return allTopicIds().filter((id) => (fileKnown.has(id) ? fileEnabled.includes(id) : current.includes(id)));
 }
 
 /** Xin trình duyệt giữ dữ liệu lâu dài (giảm nguy cơ iOS tự xoá). */
