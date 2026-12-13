@@ -3,7 +3,7 @@
  * Cổng: một phép nhân dành cho người lớn (bé lớp 2 chưa học bảng nhân 6–9).
  */
 import { getSettings, saveSettings, exportData, importData, clearHistory, getHistory, storageAvailable } from '../storage.js';
-import { TOPICS } from '../topics.js';
+import { TOPICS, SEMESTERS, topicsOfSemester } from '../topics.js';
 import { createKeypad } from './keypad.js';
 import { topBar, confirmDialog, alertDialog, promptDialog, numberDialog, esc, fmtDate } from './dom.js';
 import { getBonusSummary, payout, formatVnd, formatMinutes } from '../bonus.js';
@@ -12,7 +12,7 @@ import { shake } from '../effects.js';
 import { play } from '../sound.js';
 import { speechSupported, hasVietnameseVoice } from '../speech.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '2.0.0';
 
 /** Các mức "Giới hạn phút chơi mỗi ngày" (0 = không giới hạn). */
 const DAILY_LIMITS = [30, 45, 60, 90, 120, 0];
@@ -140,10 +140,10 @@ export function renderSettings(root, { go }) {
 
         <section class="panel">
           <h2>📚 Chủ đề hiển thị cho bé</h2>
-          <p class="hint">Tắt các chủ đề bé chưa học tới trên lớp.</p>
-          ${TOPICS.map((t) => `
+          <p class="hint">Nội dung theo sách Kết nối tri thức với cuộc sống. Khi ôn học kì, bé bấm “Chọn cả Học kì 1” (hoặc 2) ở màn chọn chủ đề.</p>
+          ${SEMESTERS.map((sem) => `<h3 class="sem-title">${sem.name}</h3>${topicsOfSemester(sem.id).map((t) => `
             <label class="row toggle-row"><span><b>${t.icon} ${esc(t.name)}</b></span>
-              <input type="checkbox" class="switch" data-topic="${t.id}" ${s.enabledTopics.includes(t.id) ? 'checked' : ''}></label>`).join('')}
+              <input type="checkbox" class="switch" data-topic="${t.id}" ${s.enabledTopics.includes(t.id) ? 'checked' : ''}></label>`).join('')}`).join('')}
         </section>
 
         <section class="panel">

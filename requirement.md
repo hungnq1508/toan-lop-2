@@ -1,33 +1,43 @@
 # YÊU CẦU PHẦN MỀM: "BÉ HỌC TOÁN LỚP 2"
 
-> Phiên bản: 1.1 · Ngày: 22/11/2026 · Người đặt hàng: Phụ huynh (chủ sản phẩm)
+> Phiên bản: 2.0 · Ngày: 13/12/2026 · Người đặt hàng: Phụ huynh (chủ sản phẩm)
+> Bản 2.0: chuyển nội dung sang bộ sách *Kết nối tri thức với cuộc sống*, đủ cả học kì 1 và học kì 2 (14 chủ đề).
 
 ## 1. Tổng quan
 - **Mục tiêu:** Web học toán bằng hình thức làm bài kiểm tra ngắn, giúp bé lớp 2 (7 tuổi) tự ôn luyện tại nhà.
 - **Người dùng chính:** 1 học sinh lớp 2 dùng **Safari hoặc Chrome trên iPad**. Người dùng phụ: phụ huynh xem lịch sử, chỉnh cài đặt.
 - **Nguyên tắc:** Đơn giản, vui, khuyến khích. Không cần đăng nhập, không có máy chủ hay cơ sở dữ liệu, không quảng cáo, không thu thập dữ liệu.
 
-## 2. Nội dung kiến thức (CT GDPT 2018 – Toán 2, bộ sách **Chân trời sáng tạo**)
-Phiên bản 1 chỉ gồm các nội dung bé đã/đang học. **Phạm vi số tối đa: 100.**
+## 2. Nội dung kiến thức (CT GDPT 2018 – Toán 2, bộ sách **Kết nối tri thức với cuộc sống**)
+Theo Quyết định 3588/QĐ-BGDĐT (26/12/2025), từ năm học 2026-2027 cả nước dùng thống nhất bộ *Kết nối tri thức với cuộc sống* (KNTT). Ứng dụng gồm đủ nội dung **học kì 1 và học kì 2**; **mọi chủ đề đều bật**. Khi ôn một học kì, bé bấm "Chọn cả Học kì 1" (hoặc 2) ở màn chọn chủ đề.
 
-| # | Chủ đề | Dạng bài cần sinh |
-|---|--------|-------------------|
-| 1 | Ôn tập số đến 100 | Đọc/viết số, chục – đơn vị, so sánh (>, <, =), số liền trước/liền sau, sắp xếp, tia số |
-| 2 | Tên gọi thành phần phép tính | Số hạng – tổng; số bị trừ – số trừ – hiệu; nhiều hơn/ít hơn bao nhiêu |
-| 3 | Cộng, trừ trong phạm vi 20 | Có nhớ (qua 10), bảng cộng/trừ, tìm số còn thiếu (`8 + ? = 15`) |
-| 4 | Cộng, trừ trong phạm vi 100 | Có nhớ và không nhớ, tính nhẩm số tròn chục, đặt tính, tính có 2 dấu phép tính |
-| 5 | Hình học | Điểm, đoạn thẳng, đường thẳng, đường cong, ba điểm thẳng hàng, đường gấp khúc (cộng độ dài các đoạn), hình tứ giác, đếm hình |
-| 6 | Thống kê – xác suất | Biểu đồ tranh, kiểm đếm số liệu; *chắc chắn / có thể / không thể* |
-| 7 | Toán có lời văn | Bài toán một bước về phép cộng, trừ: thêm, bớt, nhiều hơn, ít hơn |
+**Phạm vi số:** chủ đề học kì 1 trong 0..100 (trừ số năm trên tờ lịch); chủ đề học kì 2 trong 0..1000.
 
-**Ngoài phạm vi phiên bản 1:** số đến 1000, phép nhân/chia, đo lường (độ dài, khối lượng, dung tích, thời gian, tiền Việt Nam). Kiến trúc phải cho phép bổ sung các chủ đề này sau mà không sửa phần lõi.
+| # | Chủ đề (`id`) | Bài KNTT | Học kì | Dạng bài cần sinh |
+|---|---|---|---|---|
+| 1 | Ôn tập số đến 100 (`so-den-100`) | 1–2 | 1 | Đọc/viết số, chục – đơn vị, so sánh, số liền trước/liền sau, sắp xếp, tia số |
+| 2 | Thành phần phép cộng, phép trừ (`thanh-phan`) | 3–4 | 1 | Số hạng – tổng; số bị trừ – số trừ – hiệu; hơn, kém nhau bao nhiêu |
+| 3 | Cộng, trừ trong phạm vi 20 (`cong-tru-20`) | 7–8, 11–12 | 1 | Qua 10, tách số, tìm số còn thiếu (`8 + ? = 15`) |
+| 4 | Toán có lời văn (`loi-van`) | 9, 13 | 1 | Bài toán thêm, bớt, nhiều hơn, ít hơn |
+| 5 | Ki-lô-gam, lít (`do-luong`) | 15–18 | 1 | Nặng hơn – nhẹ hơn trên cân đĩa, đọc cân đồng hồ, ca 1 lít; cộng, trừ kg, l; lời văn |
+| 6 | Cộng, trừ trong phạm vi 100 (`cong-tru-100`) | 5–6, 19–24 | 1 | Có nhớ và không nhớ, tính nhẩm số tròn chục, đặt tính, 2 dấu phép tính |
+| 7 | Hình phẳng (`hinh-hoc`) | 25–28 | 1 | Điểm, đoạn thẳng, đường thẳng, đường cong, ba điểm thẳng hàng, đường gấp khúc, hình tứ giác, đếm hình |
+| 8 | Ngày, giờ, tháng (`thoi-gian`) | 29–32 | 1 | Xem đồng hồ (giờ đúng, giờ rưỡi, 15 phút), 1 ngày = 24 giờ, 15 giờ = 3 giờ chiều, xem tờ lịch |
+| 9 | Phép nhân, phép chia (`nhan-chia`) | 37–45 | 2 | Tổng các số bằng nhau, bảng nhân/chia 2 và 5, thừa số – tích, số bị chia – số chia – thương, lời văn |
+| 10 | Khối trụ, khối cầu (`hinh-khoi`) | 46–47 | 2 | Nhận dạng khối, nhận dạng qua đồ vật, đếm khối |
+| 11 | Số đến 1000 (`so-den-1000`) | 48–54 | 2 | Trăm – chục – đơn vị, đọc/viết/so sánh số có ba chữ số, viết số thành tổng, sắp xếp, tia số |
+| 12 | Độ dài, tiền Việt Nam (`do-dai-tien`) | 55–58 | 2 | dm, m, km; đổi đơn vị; tờ tiền 100, 200, 500, 1000 đồng; lời văn |
+| 13 | Cộng, trừ trong phạm vi 1000 (`cong-tru-1000`) | 59–63 | 2 | Nhẩm tròn trăm, không nhớ, có nhớ, đặt tính, tìm số còn thiếu, lời văn |
+| 14 | Thống kê – xác suất (`thong-ke`) | 64–67 | 2 | Kiểm đếm, biểu đồ tranh; *chắc chắn / có thể / không thể* |
+
+Bài 27 (gấp, cắt, ghép hình) là thực hành tay, không đưa vào đề. Dạng "tìm số hạng, số bị trừ, số trừ chưa biết" thuộc lớp 3 nên không đưa vào. Tờ tiền được vẽ đơn giản hoá, không theo mẫu tiền thật.
 
 **Yêu cầu nội dung:**
 - Câu hỏi **sinh ngẫu nhiên theo mẫu** (template + tham số) để không trùng lặp; dạng hình học và biểu đồ tranh dùng ngân hàng câu hỏi tĩnh trong file JSON kèm hình.
 - Mỗi chủ đề có **3 mức độ**: Dễ / Vừa / Khó (ví dụ: không nhớ → có nhớ → tìm thành phần chưa biết).
 - Có chế độ **"Tổng hợp"** trộn nhiều chủ đề (ôn tập cuối kỳ).
-- Ngôn ngữ: tiếng Việt chuẩn, câu ngắn, cách diễn đạt giống sách Chân trời sáng tạo, từ ngữ quen thuộc với trẻ (quả táo, viên bi, bông hoa…).
-- Kết quả không âm, không vượt quá 100; đáp án nhiễu (trắc nghiệm) phải hợp lý (lệch ±1, ±10, quên nhớ).
+- Ngôn ngữ: tiếng Việt chuẩn, câu ngắn, cách diễn đạt giống sách Kết nối tri thức với cuộc sống, từ ngữ quen thuộc với trẻ (quả táo, viên bi, bông hoa…).
+- Kết quả không âm, không vượt quá giới hạn của chủ đề (100 hoặc 1000); đáp án nhiễu (trắc nghiệm) phải hợp lý (lệch ±1, ±10, quên nhớ).
 
 ## 3. Chức năng nghiệp vụ
 
@@ -74,7 +84,7 @@ Phiên bản 1 chỉ gồm các nội dung bé đã/đang học. **Phạm vi s�
 - Nút: **Làm lại đề này** · **Làm lại các câu sai** · **Làm đề mới** · **Về trang chủ**.
 
 ### 3.6 Lịch sử làm bài
-- Danh sách các lần làm: ngày giờ, chủ đề, mức độ, hình thức, điểm, thời gian. Lọc theo chủ đề / khoảng thời gian.
+- Danh sách các lần làm: ngày giờ, chủ đề, mức độ, hình thức, điểm, thời gian. Lọc theo chủ đề / cả học kì / khoảng thời gian (chủ đề nhóm theo Học kì 1, Học kì 2).
 - Bấm vào để xem lại chi tiết từng câu.
 - **Thống kê đơn giản:** tổng số bài, điểm trung bình, biểu đồ cột điểm 10 lần gần nhất, chủ đề mạnh/yếu (tỷ lệ đúng theo chủ đề).
 - Bộ sưu tập **sao/huy hiệu** đã đạt (tạo động lực).
@@ -82,7 +92,7 @@ Phiên bản 1 chỉ gồm các nội dung bé đã/đang học. **Phạm vi s�
 ### 3.7 Cài đặt (phụ huynh)
 - Vào bằng **cổng phụ huynh**: một câu hỏi dành cho người lớn (ví dụ `47 + 38 = ?` hoặc phép nhân).
 - Tên bé, bật/tắt âm thanh, bật/tắt giọng đọc, bật/tắt đồng hồ bấm giờ.
-- Bật/tắt từng chủ đề (ẩn chủ đề chưa học tới trên lớp).
+- Bật/tắt từng chủ đề, nhóm theo Học kì 1 / Học kì 2 (mặc định bật tất cả). Khôi phục file sao lưu cũ không tắt mất chủ đề mới.
 - **Sao lưu/Khôi phục**: xuất lịch sử ra file JSON, nhập lại từ file (phòng khi xóa dữ liệu trình duyệt hoặc đổi máy).
 - Xóa toàn bộ lịch sử (có xác nhận 2 lần).
 
@@ -148,7 +158,8 @@ data/questions/*.json     assets/sounds/  assets/images/  assets/fonts/  assets/
 - Mã nguồn có chú thích, dễ thêm chủ đề/dạng câu hỏi mới (mỗi dạng là một module sinh câu hỏi độc lập).
 
 ## 9. Tiêu chí nghiệm thu
-- [ ] Có đủ 7 chủ đề ở mục 2, mỗi chủ đề có 3 mức độ; phụ huynh kiểm tra ngẫu nhiên 50 câu không có câu sai đáp án hoặc vượt phạm vi 100.
+- [ ] Có đủ 14 chủ đề ở mục 2 (học kì 1: 8, học kì 2: 6), mỗi chủ đề có 3 mức độ, đều bật, nằm đúng nhóm học kì; phụ huynh kiểm tra ngẫu nhiên: mỗi chủ đề mới ít nhất 5 câu mỗi mức, mỗi chủ đề cũ ít nhất 5 câu, không sai đáp án, không vượt phạm vi (100 với học kì 1, 1000 với học kì 2).
+- [ ] Máy đang dùng bản 1.2.0 sau khi cập nhật lên 2.0.0: lịch sử, sao, huy hiệu, số dư thưởng không đổi.
 - [ ] Làm được bài 10 và 20 câu ở cả 2 hình thức Luyện tập và Kiểm tra.
 - [ ] Hiệu ứng pháo hoa xuất hiện khi ≥ 90%; hiệu ứng "Thử thách thất bại" khi < 60%; âm thanh đúng/sai hoạt động trên iPad.
 - [ ] Mọi chức năng chạy đúng trên **cả Safari và Chrome** của iPad.
@@ -159,5 +170,5 @@ data/questions/*.json     assets/sounds/  assets/images/  assets/fonts/  assets/
 
 ## 10. Lộ trình gợi ý
 - **Phiên bản 1 (bàn giao một lần):** toàn bộ yêu cầu trong tài liệu này – đủ 7 chủ đề (gồm hình minh họa cho hình học, biểu đồ tranh); trắc nghiệm, điền số, so sánh, đúng/sai; 2 hình thức Luyện tập/Kiểm tra; hiệu ứng âm thanh, pháo hoa, "thử thách thất bại"; lịch sử, thống kê, huy hiệu; giọng đọc; PWA ngoại tuyến; sao lưu/khôi phục; triển khai GitHub Pages.
-- **Giai đoạn sau (khi bé học tới):** số đến 1000, phép nhân/chia, đo lường (độ dài, khối lượng, dung tích, thời gian, tiền).
+- **Phiên bản 2.0 (13/12/2026):** chuyển sang bộ sách Kết nối tri thức, thêm 7 chủ đề (ki-lô-gam – lít, thời gian, nhân – chia, khối trụ – khối cầu, số đến 1000, độ dài – tiền, cộng trừ phạm vi 1000), nhóm chủ đề theo học kì.
 - **Ngoài phạm vi:** nhiều tài khoản, đồng bộ nhiều máy, bảng xếp hạng, máy chủ.

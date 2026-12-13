@@ -1,5 +1,5 @@
 /**
- * Chủ đề 3 – Phép cộng, phép trừ trong phạm vi 20
+ * Chủ đề học kì 1 – Phép cộng, phép trừ trong phạm vi 20 (KNTT Bài 7–8, 11–12)
  * Dễ: không nhớ · Vừa: có nhớ (qua 10), tách số · Khó: tìm số còn thiếu, so sánh, 3 số.
  */
 import { randInt, pick, chance, pickForm, q, numberChoices, compareSign, COMPARE_CHOICES, TF_CHOICES, MINUS } from './utils.js';
@@ -184,6 +184,8 @@ const LEVELS = {
 export default {
   id: 'cong-tru-20',
   order: 3,
+  semester: 1,
+  max: 100,
   name: 'Cộng, trừ trong phạm vi 20',
   icon: '➕',
   color: '#16a34a',

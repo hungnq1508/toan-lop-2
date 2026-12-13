@@ -27,7 +27,15 @@ export const hasVietnameseVoice = () => !!viVoice;
  */
 export function toSpeech(text, math = false) {
   let s = text
-    .replace(/(\d+)\s*cm\b/g, '$1 xăng-ti-mét')
+    // Đơn vị đo sau một số (hoặc sau ô "?"): "5 kg", "? l", "3 dm" – không đụng "5 lít", "12 mấy"
+    .replace(/([\d?])\s*cm(?![\p{L}\p{N}])/gu, '$1 xăng-ti-mét')
+    .replace(/([\d?])\s*dm(?![\p{L}\p{N}])/gu, '$1 đề-xi-mét')
+    .replace(/([\d?])\s*km(?![\p{L}\p{N}])/gu, '$1 ki-lô-mét')
+    .replace(/([\d?])\s*kg(?![\p{L}\p{N}])/gu, '$1 ki-lô-gam')
+    .replace(/([\d?])\s*m(?![\p{L}\p{N}])/gu, '$1 mét')
+    .replace(/([\d?])\s*l(?![\p{L}\p{N}])/gu, '$1 lít')
+    .replace(/×/g, ' nhân ')
+    .replace(/([\d?])\s+:\s+([\d?])/g, '$1 chia $2') // dấu chia viết ":" như trong sách
     .replace(/\+/g, ' cộng ')
     .replace(/−/g, ' trừ ')
     .replace(/=/g, ' bằng ')

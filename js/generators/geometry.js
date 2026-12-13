@@ -1,5 +1,5 @@
 /**
- * Chủ đề 5 – Hình học
+ * Chủ đề học kì 1 – Hình phẳng (KNTT Bài 25–28; Bài 27 thực hành gấp, cắt, ghép không đưa vào đề)
  * - Ngân hàng câu hỏi tĩnh kèm hình SVG: data/questions/geometry.json
  *   (điểm, đoạn thẳng, đường thẳng, đường cong, ba điểm thẳng hàng, tứ giác, đếm hình).
  * - Dạng sinh theo mẫu: độ dài đường gấp khúc, số đoạn thẳng của đường gấp khúc.
@@ -98,8 +98,10 @@ const LEVELS = {
 
 export default {
   id: 'hinh-hoc',
-  order: 5,
-  name: 'Hình học',
+  order: 7,
+  semester: 1,
+  max: 100,
+  name: 'Hình phẳng',
   icon: '📐',
   color: '#0891b2',
   load,

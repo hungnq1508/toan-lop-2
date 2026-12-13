@@ -1,9 +1,9 @@
 /**
  * Lịch sử làm bài: thống kê, biểu đồ cột 10 lần gần nhất, chủ đề mạnh/yếu,
- * bộ sưu tập huy hiệu, danh sách bài (lọc theo chủ đề / thời gian).
+ * bộ sưu tập huy hiệu, danh sách bài (lọc theo chủ đề, cả học kì, thời gian).
  */
 import { getHistory, getBadges, getStats } from '../storage.js';
-import { TOPICS, MIXED_ID, levelName, MODES } from '../topics.js';
+import { TOPICS, MIXED_ID, levelName, MODES, SEMESTERS, topicsOfSemester, getTopic } from '../topics.js';
 import { BADGES } from '../badges.js';
 import { topBar, esc, fmtDate, fmtDuration, fmtScore } from './dom.js';
 import { topicsLabel } from './result.js';
@@ -24,6 +24,9 @@ function applyFilter(list) {
     if (filter.range !== 'all' && now - h.finishedAt > +filter.range * 86400000) return false;
     if (filter.topic === 'all') return true;
     if (filter.topic === MIXED_ID) return h.topics.length > 1;
+    // "Cả học kì": bài chỉ gồm chủ đề của học kì đó (ví dụ bài ôn Học kì 1)
+    const sem = /^hk(\d)$/.exec(filter.topic);
+    if (sem) return h.topics.length > 0 && h.topics.every((id) => getTopic(id)?.semester === +sem[1]);
     return h.topics.includes(filter.topic);
   });
 }
@@ -85,7 +88,8 @@ export function render(root, { go }) {
       ${topBar({ back: 'home', title: 'Lịch sử làm bài' })}
       <main class="history-main">
         <section class="filters">
-          <div class="chips">${chip('topic', 'all', 'Tất cả chủ đề')}${TOPICS.map((t) => chip('topic', t.id, `${t.icon} ${t.name}`)).join('')}${chip('topic', MIXED_ID, '🧩 Tổng hợp')}</div>
+          <div class="chips">${chip('topic', 'all', 'Tất cả chủ đề')}${chip('topic', MIXED_ID, '🧩 Tổng hợp')}</div>
+          ${SEMESTERS.map((sem) => `<div class="chips"><span class="chips-label">${sem.name}</span>${chip('topic', `hk${sem.id}`, `Cả ${sem.name}`)}${topicsOfSemester(sem.id).map((t) => chip('topic', t.id, `${t.icon} ${t.name}`)).join('')}</div>`).join('')}
           <div class="chips">${RANGES.map((r) => chip('range', r.id, r.name)).join('')}</div>
         </section>
 
@@ -100,14 +104,14 @@ export function render(root, { go }) {
         ${list.length ? `<section class="panel"><h2>📊 Điểm 10 lần gần nhất</h2>${barChart(list)}</section>` : ''}
 
         ${acc.length ? `<section class="panel"><h2>💪 Tỉ lệ đúng theo chủ đề</h2>
-          <div class="acc-list">${acc.map((a) => `
+          <div class="acc-list">${SEMESTERS.map((sem) => [sem, acc.filter((a) => a.topic.semester === sem.id)]).filter(([, rows]) => rows.length).map(([sem, rows]) => `<h3 class="sem-title">${sem.name}</h3>${rows.map((a) => `
             <div class="acc-row">
               <span class="acc-name">${a.topic.icon} ${esc(a.topic.name)}
                 ${best && a.topic.id === best.topic.id && a.pct >= 70 ? '<em class="tag strong">Giỏi nhất</em>' : ''}
                 ${worst && a.topic.id === worst.topic.id && a.pct < 80 ? '<em class="tag weak">Cần luyện thêm</em>' : ''}</span>
               <span class="acc-bar"><span style="width:${a.pct}%;background:${a.topic.color}"></span></span>
               <span class="acc-pct">${a.pct}%</span>
-            </div>`).join('')}</div></section>` : ''}
+            </div>`).join('')}`).join('')}</div></section>` : ''}
 
         <section class="panel"><h2>🏅 Bộ sưu tập huy hiệu</h2>
           <div class="badge-grid">${BADGES.map((b) => {

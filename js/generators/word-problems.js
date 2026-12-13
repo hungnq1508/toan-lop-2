@@ -1,5 +1,5 @@
 /**
- * Chủ đề 7 – Toán có lời văn
+ * Chủ đề học kì 1 – Toán có lời văn (KNTT Bài 9, 13)
  * Bài toán một bước về phép cộng, phép trừ: thêm, bớt, gộp, nhiều hơn, ít hơn, hơn kém.
  * Dễ: số ≤ 20 không nhớ (có dạng chọn phép tính) · Vừa: thêm/bớt/gộp ≤ 100 · Khó: nhiều hơn/ít hơn/hơn kém.
  */
@@ -188,7 +188,9 @@ const LEVELS = {
 
 export default {
   id: 'loi-van',
-  order: 7,
+  order: 4,
+  semester: 1,
+  max: 100,
   name: 'Toán có lời văn',
   icon: '📖',
   color: '#db2777',

@@ -1,11 +1,12 @@
 /**
  * Tạo bài kiểm tra – 3 bước, mỗi bước một màn hình:
- *   1. Chọn chủ đề (chọn nhiều) hoặc "Tổng hợp"
+ *   1. Chọn chủ đề (chọn nhiều, nhóm theo Học kì 1 / Học kì 2; nút "Chọn cả Học kì …"
+ *      chỉ để chọn nhanh, không ẩn hay tắt chủ đề) hoặc "Tổng hợp"
  *   2. Chọn số câu (10/20) và mức độ (Dễ/Vừa/Khó)
  *   3. Chọn hình thức (Luyện tập/Kiểm tra) → bắt đầu
  */
 import { getSettings, getInProgress } from '../storage.js';
-import { TOPICS, LEVELS, MODES, MIXED } from '../topics.js';
+import { TOPICS, LEVELS, MODES, MIXED, SEMESTERS, topicsOfSemester } from '../topics.js';
 import { topBar, confirmDialog, esc } from './dom.js';
 import { play, unlock } from '../sound.js';
 import { rewardModes, rewardOffers, offerText } from '../bonus.js';
@@ -15,6 +16,8 @@ function testRewardHtml(cfg) {
   const text = offerText(rewardOffers({ total: cfg.count, level: cfg.level }), rewardModes());
   return text ? `<span class="mc-bonus">Đạt từ 9 điểm: <b>${esc(text)}</b></span>` : '';
 }
+
+const sameSet = (a, b) => a.length === b.length && b.every((x) => a.includes(x));
 
 // Ghi nhớ lựa chọn lần trước trong phiên làm việc
 const last = { topics: [], mixed: false, count: 10, level: 1 };
@@ -29,13 +32,26 @@ export function render(root, { go }) {
     const steps = `<div class="steps" aria-label="Bước ${step}/3">${[1, 2, 3].map((i) => `<span class="${i === step ? 'on' : i < step ? 'done' : ''}">${i}</span>`).join('')}</div>`;
     let body = '';
     if (step === 1) {
+      const card = (t) => `<button class="topic-card ${!cfg.mixed && cfg.topics.includes(t.id) ? 'selected' : ''}" data-topic="${t.id}" style="--c:${t.color}" aria-pressed="${!cfg.mixed && cfg.topics.includes(t.id)}">
+              <span class="tc-ico">${t.icon}</span><span class="tc-name">${esc(t.name)}</span><span class="tc-check">✓</span></button>`;
+      const mixedCard = enabled.length > 1 ? `<button class="topic-card mixed ${cfg.mixed ? 'selected' : ''}" data-topic="mixed" style="--c:${MIXED.color}" aria-pressed="${cfg.mixed}">
+              <span class="tc-ico">${MIXED.icon}</span><span class="tc-name">Tổng hợp<small>Trộn tất cả chủ đề</small></span><span class="tc-check">✓</span></button>` : '';
+      const sems = SEMESTERS.filter((sem) => topicsOfSemester(sem.id, enabled).length);
+      const groups = sems.map((sem, i) => {
+        const list = topicsOfSemester(sem.id, enabled);
+        // Thẻ "Tổng hợp" nằm ở chỗ trống cuối lưới chủ đề (để 14 chủ đề vừa một màn hình iPad)
+        const extra = i === sems.length - 1 ? mixedCard : '';
+        const all = !cfg.mixed && sameSet(cfg.topics, list.map((t) => t.id));
+        return `<section class="sem-group">
+            <div class="sem-head"><h3>${sem.name}</h3>
+              ${list.length > 1 ? `<button class="sem-pick ${all ? 'on' : ''}" data-sem="${sem.id}" aria-pressed="${all}">${all ? '✓ ' : ''}Chọn cả ${sem.name}</button>` : ''}</div>
+            <div class="topic-grid">${list.map(card).join('')}${extra}</div>
+          </section>`;
+      }).join('');
       body = `
         <h2 class="step-title">Bé muốn học gì?</h2>
-        <div class="topic-grid">
-          ${enabled.map((t) => `<button class="topic-card ${!cfg.mixed && cfg.topics.includes(t.id) ? 'selected' : ''}" data-topic="${t.id}" style="--c:${t.color}" aria-pressed="${cfg.topics.includes(t.id)}">
-              <span class="tc-ico">${t.icon}</span><span class="tc-name">${esc(t.name)}</span><span class="tc-check">✓</span></button>`).join('')}
-          ${enabled.length > 1 ? `<button class="topic-card mixed ${cfg.mixed ? 'selected' : ''}" data-topic="mixed" style="--c:${MIXED.color}">
-              <span class="tc-ico">${MIXED.icon}</span><span class="tc-name">Tổng hợp<small>Trộn tất cả chủ đề</small></span><span class="tc-check">✓</span></button>` : ''}
+        <div class="sem-groups">
+          ${groups}
         </div>
         ${enabled.length === 0 ? '<p class="empty">Chưa có chủ đề nào được bật. Nhờ bố mẹ vào Cài đặt nhé!</p>' : ''}
         <div class="step-actions"><button class="btn btn-big btn-green" data-act="next" ${cfg.mixed || cfg.topics.length ? '' : 'disabled'}>Tiếp theo ➜</button></div>`;
@@ -77,7 +93,8 @@ export function render(root, { go }) {
       if (!ok) return;
     }
     Object.assign(last, cfg);
-    const topics = cfg.mixed ? enabled.map((t) => t.id) : cfg.topics;
+    // Giữ thứ tự theo sách cho chủ đề đã chọn
+    const topics = cfg.mixed ? enabled.map((t) => t.id) : enabled.map((t) => t.id).filter((id) => cfg.topics.includes(id));
     go('quiz', { config: { topics, count: cfg.count, level: cfg.level, mode } });
   }
 
@@ -95,6 +112,14 @@ export function render(root, { go }) {
     if (t.dataset.act === 'next') {
       play('tap');
       step++;
+      paint();
+      return;
+    }
+    if (t.dataset.sem) {
+      // Chọn nhanh cả học kì (thay cho lựa chọn hiện tại)
+      play('tap');
+      cfg.mixed = false;
+      cfg.topics = topicsOfSemester(+t.dataset.sem, enabled).map((x) => x.id);
       paint();
       return;
     }

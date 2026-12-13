@@ -2,8 +2,21 @@
  * Huy hiệu (tạo động lực). Mỗi huy hiệu có điều kiện kiểm tra sau mỗi bài.
  * Huy hiệu "chuỗi đúng" còn được trao ngay trong lúc làm bài (chế độ Luyện tập).
  */
-import { getHistory, getBadges, awardBadge } from './storage.js';
+import { getHistory, getBadges, awardBadge, getSettings } from './storage.js';
 import { TOPICS, MIXED_ID } from './topics.js';
+
+/** "Nhà thám hiểm" cần ít nhất ngần này chủ đề khác nhau, kể cả khi bố mẹ chỉ bật vài chủ đề. */
+export const EXPLORER_MIN = 5;
+
+/**
+ * Đủ điều kiện "Nhà thám hiểm": đã làm bài ở mọi chủ đề đang bật và ở ít nhất EXPLORER_MIN chủ đề.
+ * (Mọi chủ đề đều bật nên bé cần làm cả chủ đề học kì 2 – chủ ý giữ như vậy.)
+ */
+export function explorerReached(history, enabledTopics) {
+  const done = new Set(history.flatMap((h) => h.topics || []));
+  const known = TOPICS.filter((t) => done.has(t.id)).length;
+  return enabledTopics.length > 0 && enabledTopics.every((id) => done.has(id)) && known >= EXPLORER_MIN;
+}
 
 export const BADGES = [
   { id: 'first-quiz', icon: '🎒', name: 'Bài đầu tiên', desc: 'Hoàn thành bài đầu tiên' },
@@ -14,7 +27,7 @@ export const BADGES = [
   { id: 'hard-hero', icon: '🦸', name: 'Dũng sĩ mức Khó', desc: 'Đạt từ 90% ở mức Khó' },
   { id: 'mixed-master', icon: '🧩', name: 'Vua ôn tập', desc: 'Đạt từ 80% ở bài Tổng hợp' },
   { id: 'never-give-up', icon: '💪', name: 'Không bỏ cuộc', desc: 'Làm lại các câu sai' },
-  { id: 'explorer', icon: '🗺️', name: 'Nhà thám hiểm', desc: 'Làm bài ở cả 7 chủ đề' },
+  { id: 'explorer', icon: '🗺️', name: 'Nhà thám hiểm', desc: `Làm bài ở mọi chủ đề đang bật (ít nhất ${EXPLORER_MIN} chủ đề)` },
   { id: 'quiz-10', icon: '📚', name: 'Chăm chỉ', desc: 'Hoàn thành 10 bài' },
   { id: 'quiz-50', icon: '🎓', name: 'Siêu chăm chỉ', desc: 'Hoàn thành 50 bài' },
 ];
@@ -53,10 +66,7 @@ export function evaluateBadges(entry, alreadyGiven = []) {
   if (entry.scorePct >= 90 && entry.level === 3) give('hard-hero');
   if (entry.topics.length > 1 && entry.scorePct >= 80) give('mixed-master');
   if (entry.kind === 'retry-wrong') give('never-give-up');
-  if (!owned.has('explorer')) {
-    const done = new Set(history.flatMap((h) => h.topics));
-    if (TOPICS.every((t) => done.has(t.id))) give('explorer');
-  }
+  if (!owned.has('explorer') && explorerReached(history, getSettings().enabledTopics)) give('explorer');
   if (history.length === 10) give('quiz-10');
   if (history.length === 50) give('quiz-50');
   return got;

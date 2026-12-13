@@ -1,6 +1,6 @@
 # 🦉 Bé học Toán lớp 2
 
-Web học toán dạng **bài kiểm tra ngắn** cho học sinh lớp 2 (chương trình GDPT 2018, bộ sách *Chân trời sáng tạo*), tối ưu cho **Safari/Chrome trên iPad**.
+Web học toán dạng **bài kiểm tra ngắn** cho học sinh lớp 2 (chương trình GDPT 2018, bộ sách *Kết nối tri thức với cuộc sống*, đủ học kì 1 và học kì 2), tối ưu cho **Safari/Chrome trên iPad**.
 Không cần đăng nhập, không máy chủ, không quảng cáo, không thu thập dữ liệu, **chạy được khi không có mạng** (PWA).
 
 - Yêu cầu chi tiết: [`requirement.md`](requirement.md)
@@ -10,8 +10,8 @@ Không cần đăng nhập, không máy chủ, không quảng cáo, không thu t
 
 | Nhóm | Nội dung |
 |---|---|
-| 7 chủ đề × 3 mức độ | Số đến 100 · Tên gọi thành phần phép tính · Cộng, trừ phạm vi 20 · Cộng, trừ phạm vi 100 · Hình học · Thống kê – xác suất · Toán có lời văn · chế độ **Tổng hợp** |
-| Dạng câu hỏi | Trắc nghiệm 3–4 lựa chọn, điền số (bàn phím số tự vẽ), so sánh `>` `<` `=`, Đúng/Sai; hình minh hoạ SVG (tia số, đặt tính, đường gấp khúc, biểu đồ tranh, kiểm đếm, hộp bi, hình học) |
+| 14 chủ đề × 3 mức độ | **Học kì 1:** Số đến 100 · Thành phần phép cộng, phép trừ · Cộng, trừ phạm vi 20 · Toán có lời văn · Ki-lô-gam, lít · Cộng, trừ phạm vi 100 · Hình phẳng · Ngày, giờ, tháng. **Học kì 2:** Phép nhân, phép chia · Khối trụ, khối cầu · Số đến 1000 · Độ dài, tiền Việt Nam · Cộng, trừ phạm vi 1000 · Thống kê – xác suất. Nút **Chọn cả Học kì 1/2** để ôn theo học kì; chế độ **Tổng hợp** |
+| Dạng câu hỏi | Trắc nghiệm 3–4 lựa chọn, điền số (bàn phím số tự vẽ), so sánh `>` `<` `=`, Đúng/Sai; hình minh hoạ SVG (tia số, đặt tính, đường gấp khúc, biểu đồ tranh, kiểm đếm, hộp bi, hình học, cân đĩa, cân đồng hồ, ca 1 lít, đồng hồ kim, tờ lịch, khối trụ/cầu, khối trăm – chục – đơn vị, tờ tiền, thước kẻ, nhóm bằng nhau) |
 | Hình thức | **Luyện tập** (biết đúng/sai ngay, có giải thích) · **Kiểm tra** (lưới câu, sửa câu trước, nộp bài) · 10 hoặc 20 câu |
 | Hiệu ứng | Âm "ting"/"boing", sao bay, huy hiệu chuỗi 5 câu đúng, pháo hoa + cúp vàng (≥ 90%), "Hoàn thành tốt" (60–<90%), "Thử thách thất bại" vui nhộn (< 60%) |
 | Kết quả & lịch sử | Điểm thang 10 và %, xem lại bài, làm lại đề / câu sai / đề mới · lọc lịch sử, biểu đồ 10 lần gần nhất, chủ đề mạnh/yếu, bộ sưu tập huy hiệu |
@@ -36,8 +36,9 @@ Trên `localhost`, service worker được **tắt** để luôn thấy mã mớ
 npm test               # Node 18+, không cần cài thêm gói
 ```
 
-- Sinh ~1.500 câu cho **mỗi** chủ đề × mức độ và tính lại đáp án một cách độc lập (biểu thức, so sánh, đúng/sai, đặt tính, lời giải toán có lời văn, tia số, đường gấp khúc).
-- Kiểm tra mọi số trong câu hỏi/đáp án nằm trong 0..100, đáp án có trong lựa chọn, lựa chọn không trùng.
+- Sinh ~1.500 câu cho **mỗi** chủ đề × mức độ và tính lại đáp án một cách độc lập (biểu thức có `+ − × :` và đơn vị đo, so sánh, đúng/sai, đặt tính, lời giải toán có lời văn, tia số, đường gấp khúc) – kể cả từ mô tả hình: giờ từ góc kim, thứ từ tờ lịch, tổng cân nặng, tổng tiền, đếm khối.
+- Kiểm tra mọi số trong câu hỏi/đáp án nằm trong 0..100 (chủ đề học kì 1) hoặc 0..1000 (học kì 2), đáp án có trong lựa chọn, lựa chọn không trùng; đọc số đúng từ 0 đến 1000.
+- Nâng cấp từ bản 1.2.0 giữ nguyên lịch sử, sao, huy hiệu, số dư; khôi phục file sao lưu cũ không tắt chủ đề mới; huy hiệu “Nhà thám hiểm” (`tests/kntt-upgrade.test.mjs`).
 - Phần thưởng: bảng hai gói, điều kiện, chống cộng trùng, bé chọn gói (một lần), thưởng chờ chọn, trả thưởng từng phần, giới hạn phút mỗi ngày (cả ranh giới ngày), nâng cấp dữ liệu v2 → v3 giữ nguyên số dư, gộp sao lưu (file v1, v2, v3), kịch bản mẫu trong tài liệu yêu cầu.
 - Kiểm tra `service-worker.js` liệt kê đủ file, chỉ dùng đường dẫn tương đối, không có liên kết ra ngoài.
 
@@ -47,7 +48,7 @@ npm test               # Node 18+, không cần cài thêm gói
 index.html  manifest.json  service-worker.js  .nojekyll
 css/style.css                 giao diện (font Nunito nhúng sẵn)
 js/app.js                     khởi động, điều hướng màn hình, đăng ký service worker
-js/topics.js                  DANH MỤC CHỦ ĐỀ (thêm chủ đề mới ở đây)
+js/topics.js                  DANH MỤC CHỦ ĐỀ, nhóm học kì (thêm chủ đề mới ở đây)
 js/quiz-engine.js             tạo đề, chấm điểm
 js/generators/*.js            mỗi chủ đề là một module sinh câu hỏi độc lập
 js/storage.js                 localStorage, sao lưu/khôi phục
@@ -55,6 +56,7 @@ js/bonus.js                   phần thưởng: bảng thưởng, bé chọn gó
 js/sound.js  js/speech.js     âm thanh, giọng đọc
 js/effects.js  js/badges.js   hiệu ứng, huy hiệu
 js/visuals.js  js/mascot.js   hình minh hoạ SVG, linh vật
+js/visuals-kntt.js            hình cho chủ đề KNTT: cân, đồng hồ, lịch, khối, tiền, thước…
 js/ui/*.js                    các màn hình
 js/lib/confetti.module.js     canvas-confetti 1.9.3 (ISC)
 data/questions/*.json         ngân hàng câu hỏi hình học (kèm SVG) và thống kê
@@ -63,23 +65,23 @@ tests/                        kiểm thử (Node test runner)
 tools/                        script tạo lại ngân hàng hình học và biểu tượng
 ```
 
-## Thêm chủ đề mới (ví dụ: Phép nhân)
+## Thêm chủ đề mới
 
-1. Tạo `js/generators/multiplication.js`:
+1. Tạo `js/generators/<ten>.js`:
    ```js
    import { randInt, pickForm, q } from './utils.js';
    const LEVELS = { 1: [/* hàm sinh câu */], 2: [...], 3: [...] };
    export default {
-     id: 'phep-nhan', order: 8, name: 'Phép nhân', icon: '✖️', color: '#9333ea',
+     id: 'ten-chu-de', order: 15, semester: 2, max: 1000, name: 'Tên chủ đề', icon: '✨', color: '#9333ea',
      generate(level) { return pickForm(LEVELS[level])(); },
    };
    ```
-   Mỗi hàm sinh trả về một câu hỏi theo quy ước ở đầu `js/generators/utils.js`.
+   Mỗi hàm sinh trả về một câu hỏi theo quy ước ở đầu `js/generators/utils.js`. `semester` (1 | 2) quyết định nhóm học kì; `max` là số lớn nhất trong đề (100 hoặc 1000) – kiểm thử phạm vi số và độ dài bàn phím số dùng giá trị này. Với số lớn hơn 100, truyền `{ max }` cho `numberChoices`.
 2. Thêm 1 dòng `import` và tên module vào mảng `TOPICS` trong `js/topics.js`.
 3. Thêm đường dẫn file vào `PRECACHE` và **tăng `CACHE_VERSION`** trong `service-worker.js`.
-4. Chạy `npm test` (test tự động kiểm tra chủ đề mới).
+4. Chạy `npm test` (test tự động kiểm tra chủ đề mới; loại hình minh hoạ mới cần thêm cách kiểm tra trong `verifyVisual` của `tests/generators.test.mjs`).
 
-Chủ đề mới sẽ tự động được bật cho bé ở máy đã cài bản cũ (xem `knownTopics` trong `js/storage.js`). Khi tạo chủ đề vượt phạm vi 100 (ví dụ số đến 1000), cập nhật giới hạn `MAX` trong `utils.js` và bài test phạm vi số.
+Chủ đề mới sẽ tự động được bật cho bé ở máy đã cài bản cũ (xem `knownTopics` trong `js/storage.js`).
 
 ## Cập nhật phiên bản
 
