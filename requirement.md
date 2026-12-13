@@ -18,7 +18,7 @@ Theo Quyết định 3588/QĐ-BGDĐT (26/12/2025), từ năm học 2026-2027 c�
 | 1 | Ôn tập số đến 100 (`so-den-100`) | 1–2 | 1 | Đọc/viết số, chục – đơn vị, so sánh, số liền trước/liền sau, sắp xếp, tia số |
 | 2 | Thành phần phép cộng, phép trừ (`thanh-phan`) | 3–4 | 1 | Số hạng – tổng; số bị trừ – số trừ – hiệu; hơn, kém nhau bao nhiêu |
 | 3 | Cộng, trừ trong phạm vi 20 (`cong-tru-20`) | 7–8, 11–12 | 1 | Qua 10, tách số, tìm số còn thiếu (`8 + ? = 15`) |
-| 4 | Toán có lời văn (`loi-van`) | 9, 13 | 1 | Bài toán thêm, bớt, nhiều hơn, ít hơn |
+| 4 | Toán có lời văn (`loi-van`) | 9, 13 | 1 | Bài toán thêm, bớt, nhiều hơn, ít hơn; câu đố "bẫy" buộc bé đọc kĩ đề: "nhiều hơn" mà phải trừ, dữ kiện thừa, tìm số lúc đầu, bay đi – bay đến, chục, khoảng cách tuổi không đổi, đếm vị trí trong hàng, cắt dây – leo cầu thang, cho nhau thì bằng nhau, so sánh bắc cầu, ai cao nhất, hai bước, nhận xét lời giải của bạn |
 | 5 | Ki-lô-gam, lít (`do-luong`) | 15–18 | 1 | Nặng hơn – nhẹ hơn trên cân đĩa, đọc cân đồng hồ, ca 1 lít; cộng, trừ kg, l; lời văn |
 | 6 | Cộng, trừ trong phạm vi 100 (`cong-tru-100`) | 5–6, 19–24 | 1 | Có nhớ và không nhớ, tính nhẩm số tròn chục, đặt tính, 2 dấu phép tính |
 | 7 | Hình phẳng (`hinh-hoc`) | 25–28 | 1 | Điểm, đoạn thẳng, đường thẳng, đường cong, ba điểm thẳng hàng, đường gấp khúc, hình tứ giác, đếm hình |
@@ -171,4 +171,5 @@ data/questions/*.json     assets/sounds/  assets/images/  assets/fonts/  assets/
 ## 10. Lộ trình gợi ý
 - **Phiên bản 1 (bàn giao một lần):** toàn bộ yêu cầu trong tài liệu này – đủ 7 chủ đề (gồm hình minh họa cho hình học, biểu đồ tranh); trắc nghiệm, điền số, so sánh, đúng/sai; 2 hình thức Luyện tập/Kiểm tra; hiệu ứng âm thanh, pháo hoa, "thử thách thất bại"; lịch sử, thống kê, huy hiệu; giọng đọc; PWA ngoại tuyến; sao lưu/khôi phục; triển khai GitHub Pages.
 - **Phiên bản 2.0 (13/12/2026):** chuyển sang bộ sách Kết nối tri thức, thêm 7 chủ đề (ki-lô-gam – lít, thời gian, nhân – chia, khối trụ – khối cầu, số đến 1000, độ dài – tiền, cộng trừ phạm vi 1000), nhóm chủ đề theo học kì.
+- **Phiên bản 2.1 (13/12/2026):** Toán có lời văn phong phú hơn, thêm câu đố "bẫy" tư duy; lời giải câu bẫy có lời nhắc "Chú ý" chỉ ra chỗ dễ nhầm.
 - **Ngoài phạm vi:** nhiều tài khoản, đồng bộ nhiều máy, bảng xếp hạng, máy chủ.

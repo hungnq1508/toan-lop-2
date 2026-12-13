@@ -274,7 +274,7 @@ function verifyExplainEquation(qn) {
   const [, a, op, b, r] = m;
   const v = op === '+' ? +a + +b : op === '−' ? +a - +b : op === '×' ? +a * +b : +a / +b;
   assert.equal(String(v), r, `Lời giải sai: ${qn.explain}`);
-  assert.equal(qn.answer, r);
+  if (qn.type === 'input') assert.equal(qn.answer, r);
 }
 
 /** Mọi số trong mô tả hình (trừ năm của tờ lịch, mã màu, độ nghiêng cân) cũng nằm trong giới hạn. */

@@ -10,7 +10,7 @@ Không cần đăng nhập, không máy chủ, không quảng cáo, không thu t
 
 | Nhóm | Nội dung |
 |---|---|
-| 14 chủ đề × 3 mức độ | **Học kì 1:** Số đến 100 · Thành phần phép cộng, phép trừ · Cộng, trừ phạm vi 20 · Toán có lời văn · Ki-lô-gam, lít · Cộng, trừ phạm vi 100 · Hình phẳng · Ngày, giờ, tháng. **Học kì 2:** Phép nhân, phép chia · Khối trụ, khối cầu · Số đến 1000 · Độ dài, tiền Việt Nam · Cộng, trừ phạm vi 1000 · Thống kê – xác suất. Nút **Chọn cả Học kì 1/2** để ôn theo học kì; chế độ **Tổng hợp** |
+| 14 chủ đề × 3 mức độ | **Học kì 1:** Số đến 100 · Thành phần phép cộng, phép trừ · Cộng, trừ phạm vi 20 · Toán có lời văn (kèm câu đố "bẫy" tư duy) · Ki-lô-gam, lít · Cộng, trừ phạm vi 100 · Hình phẳng · Ngày, giờ, tháng. **Học kì 2:** Phép nhân, phép chia · Khối trụ, khối cầu · Số đến 1000 · Độ dài, tiền Việt Nam · Cộng, trừ phạm vi 1000 · Thống kê – xác suất. Nút **Chọn cả Học kì 1/2** để ôn theo học kì; chế độ **Tổng hợp** |
 | Dạng câu hỏi | Trắc nghiệm 3–4 lựa chọn, điền số (bàn phím số tự vẽ), so sánh `>` `<` `=`, Đúng/Sai; hình minh hoạ SVG (tia số, đặt tính, đường gấp khúc, biểu đồ tranh, kiểm đếm, hộp bi, hình học, cân đĩa, cân đồng hồ, ca 1 lít, đồng hồ kim, tờ lịch, khối trụ/cầu, khối trăm – chục – đơn vị, tờ tiền, thước kẻ, nhóm bằng nhau) |
 | Hình thức | **Luyện tập** (biết đúng/sai ngay, có giải thích) · **Kiểm tra** (lưới câu, sửa câu trước, nộp bài) · 10 hoặc 20 câu |
 | Hiệu ứng | Âm "ting"/"boing", sao bay, huy hiệu chuỗi 5 câu đúng, pháo hoa + cúp vàng (≥ 90%), "Hoàn thành tốt" (60–<90%), "Thử thách thất bại" vui nhộn (< 60%) |
@@ -38,6 +38,7 @@ npm test               # Node 18+, không cần cài thêm gói
 
 - Sinh ~1.500 câu cho **mỗi** chủ đề × mức độ và tính lại đáp án một cách độc lập (biểu thức có `+ − × :` và đơn vị đo, so sánh, đúng/sai, đặt tính, lời giải toán có lời văn, tia số, đường gấp khúc) – kể cả từ mô tả hình: giờ từ góc kim, thứ từ tờ lịch, tổng cân nặng, tổng tiền, đếm khối.
 - Kiểm tra mọi số trong câu hỏi/đáp án nằm trong 0..100 (chủ đề học kì 1) hoặc 0..1000 (học kì 2), đáp án có trong lựa chọn, lựa chọn không trùng; đọc số đúng từ 0 đến 1000.
+- Toán có lời văn: đọc lại đề và tự giải độc lập từng dạng câu đố "bẫy" rồi so với đáp án, đủ các dạng ở từng mức (`tests/word-problems.test.mjs`).
 - Nâng cấp từ bản 1.2.0 giữ nguyên lịch sử, sao, huy hiệu, số dư; khôi phục file sao lưu cũ không tắt chủ đề mới; huy hiệu “Nhà thám hiểm” (`tests/kntt-upgrade.test.mjs`).
 - Phần thưởng: bảng hai gói, điều kiện, chống cộng trùng, bé chọn gói (một lần), thưởng chờ chọn, trả thưởng từng phần, giới hạn phút mỗi ngày (cả ranh giới ngày), nâng cấp dữ liệu v2 → v3 giữ nguyên số dư, gộp sao lưu (file v1, v2, v3), kịch bản mẫu trong tài liệu yêu cầu.
 - Kiểm tra `service-worker.js` liệt kê đủ file, chỉ dùng đường dẫn tương đối, không có liên kết ra ngoài.
