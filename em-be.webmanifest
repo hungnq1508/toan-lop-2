@@ -1,0 +1,18 @@
+{
+  "id": "./em-be.html",
+  "name": "Hành trình của em",
+  "short_name": "Em bé",
+  "description": "Dòng thời gian em bé lớn lên trong bụng mẹ từng tuần.",
+  "lang": "vi",
+  "start_url": "./em-be.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff4f7",
+  "theme_color": "#fbcfe8",
+  "icons": [
+    { "src": "./em-be/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./em-be/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./em-be/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

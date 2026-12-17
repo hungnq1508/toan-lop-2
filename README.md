@@ -6,6 +6,8 @@ Không cần đăng nhập, không máy chủ, không quảng cáo, không thu t
 - Yêu cầu chi tiết: [`requirement.md`](requirement.md)
 - Hướng dẫn đưa lên GitHub Pages và cài lên iPad: [`DEPLOY.md`](DEPLOY.md)
 
+> Kho này còn có một **trang độc lập** không liên quan tới việc học Toán: [`em-be.html`](em-be.html) – **"Hành trình của em"**, dòng thời gian em bé lớn lên trong bụng mẹ theo từng tuần cho anh/chị nhỏ theo dõi (xem mục [Trang "Hành trình của em"](#trang-hành-trình-của-em)).
+
 ## Tính năng
 
 | Nhóm | Nội dung |
@@ -97,6 +99,25 @@ Chủ đề mới sẽ tự động được bật cho bé ở máy đã cài b�
 - Lịch sử chỉ lưu **mô tả** hình (không lưu cả hình) nên rất nhẹ; giữ chi tiết 500 bài gần nhất.
 - Dữ liệu Safari, Chrome và biểu tượng trên Màn hình chính **lưu riêng** – hãy để bé luôn mở từ một biểu tượng.
 - Không đưa tên thật/ảnh của bé vào mã nguồn (kho GitHub Pages miễn phí là công khai). Tên bé chỉ nhập trong Cài đặt và lưu trên iPad.
+
+## Trang "Hành trình của em"
+
+Trang độc lập `em-be.html` (cùng cấp `index.html`), mã trong thư mục `em-be/`. Không có nút qua lại với ứng dụng Toán, không dùng mã của ứng dụng Toán (chỉ dùng chung file font `assets/fonts/` và thư viện pháo hoa `js/lib/confetti.module.js`), dữ liệu lưu ở khoá `emb:data` (ứng dụng Toán dùng `tl2:`), sao lưu riêng.
+
+| Nhóm | Nội dung |
+|---|---|
+| Dòng thời gian dọc | Mốc "Ngày đầu tiên" rồi tuần 3 → 40 (thêm 41, 42 nếu em chưa ra), chia 3 giai đoạn có màu. Tuần thai tính như bác sĩ (ngày bắt đầu = 2 tuần 0 ngày, ngày dự sinh = ngày bắt đầu + 266 ngày, hoặc ngày bác sĩ nhập). Tự cuộn tới tuần hiện tại |
+| Thẻ tuần | Hình em bé (6 dáng SVG tự vẽ), to bằng quả gì, dài (thước kẻ cm / so với thước 20 cm), nặng (kèm vật so sánh), em làm được gì, bí mật vui, việc anh/chị làm cho em, nhãn mốc đặc biệt và ngày lễ, nút 🔊 nghe đọc |
+| Hộp quà | Tuần chưa tới là hộp quà bí mật (ghi ngày mở, còn mấy ngày); tuần mới mở bằng hiệu ứng mở quà một lần |
+| Sinh nhật con | Mốc nổi bật nhất trang, luôn hiện kèm đếm ngược; đúng ngày có màn hình chúc mừng (pháo hoa, nhạc, lời nhắn "từ em" và lời chúc của bố mẹ) |
+| Bố mẹ (⚙️, có cổng hỏi phép nhân) | Ngày bắt đầu, ngày dự sinh theo bác sĩ, ngày sinh của con, tên ở nhà, anh/chị, em trai/gái (đổi màu), ngày đặc biệt khác, ghi nhận em chào đời, sao lưu/khôi phục, xoá dữ liệu |
+
+- **Thông tin riêng không nằm trong mã nguồn**: ngày IUI, ngày sinh của con… chỉ nhập trong Cài đặt trên iPad (kiểm thử chặn việc ghi ngày cụ thể vào mã).
+- **Nội dung từng tuần** ở `em-be/js/weeks.js` (chỉ là dữ liệu). Số đo là số trung bình tham khảo, **cần đối chiếu với nguồn y khoa** trước khi dùng (ghi chú ở đầu file).
+- Thử trên máy: `npm run serve` rồi mở `http://localhost:8080/em-be.html?ngay=2027-01-01` (tham số `ngay` giả lập ngày hôm nay, chỉ có tác dụng trên `localhost`).
+- Kiểm thử: `tests/em-be.test.mjs` (tính tuần, mốc sinh nhật, trạng thái mốc, kiểm tra ngày nhập, nội dung an toàn cho trẻ, sao lưu, tính độc lập với ứng dụng Toán, service worker).
+- Biểu tượng: `python3 tools/make-em-be-icons.py`.
+- Cập nhật trang Em bé cũng phải **tăng `CACHE_VERSION`** trong `service-worker.js` (dùng chung) và `EMB_VERSION` trong `em-be/js/main.js`.
 
 ## Giấy phép
 

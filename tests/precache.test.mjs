@@ -18,7 +18,7 @@ function walk(dir) {
   });
 }
 
-const runtimeFiles = ['index.html', 'manifest.json', ...['css', 'js', 'data', 'assets'].flatMap(walk)]
+const runtimeFiles = ['index.html', 'manifest.json', 'em-be.html', 'em-be.webmanifest', ...['css', 'js', 'data', 'assets', 'em-be'].flatMap(walk)]
   .filter((f) => !/\.(txt|md)$|\.DS_Store$/.test(f));
 
 test('PRECACHE có đủ mọi file chạy ứng dụng', () => {
@@ -35,14 +35,16 @@ test('Chỉ dùng đường dẫn tương đối', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const manifest = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
-  for (const [name, src] of [['index.html', html], ['style.css', css], ['manifest.json', manifest]]) {
+  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const extra = ['em-be.html', 'em-be/em-be.css', 'em-be.webmanifest'].map((f) => [f, read(f)]);
+  for (const [name, src] of [['index.html', html], ['style.css', css], ['manifest.json', manifest], ...extra]) {
     const abs = [...src.matchAll(/(?:href|src|url)\s*[=(:]\s*["']?(\/[^/"')][^"')]*)/g)].map((m) => m[1]);
     assert.deepEqual(abs, [], `${name} có đường dẫn tuyệt đối: ${abs}`);
   }
 });
 
 test('Không có liên kết/tài nguyên bên ngoài trong mã chạy', () => {
-  for (const f of runtimeFiles.filter((f) => /\.(js|css|html|json)$/.test(f) && !f.includes('/lib/'))) {
+  for (const f of runtimeFiles.filter((f) => /\.(js|css|html|json|webmanifest)$/.test(f) && !f.includes('/lib/'))) {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(src), `${f} chứa liên kết ngoài`);
   }
