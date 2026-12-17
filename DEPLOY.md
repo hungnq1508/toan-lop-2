@@ -102,6 +102,18 @@ Khi đội phát triển gửi bản mới:
 
 ---
 
+## Phần 7b. Trang "Hành trình của em" (trang độc lập, theo dõi em bé trong bụng mẹ)
+Trang này nằm chung kho nhưng **không liên quan** tới ứng dụng học Toán: không có nút qua lại, dữ liệu và sao lưu riêng.
+1. Trên iPad, mở Safari, vào địa chỉ `https://<tên-tài-khoản>.github.io/toan-lop-2/em-be.html`.
+2. Bấm nút **Chia sẻ** → **Thêm vào Màn hình chính** → tên gợi ý là **Em bé** → **Thêm**. Màn hình chính sẽ có thêm biểu tượng em bé màu hồng, khác biểu tượng Học Toán.
+3. Mở trang **từ biểu tượng Em bé** (dữ liệu của mỗi biểu tượng lưu riêng) → bấm **⚙️** → trả lời câu hỏi phụ huynh → nhập:
+   - **Ngày bắt đầu** (ngày thực hiện IUI), **ngày dự sinh theo bác sĩ** (nếu có);
+   - **Ngày sinh của con** (để làm nổi bật mốc sinh nhật), tên ở nhà của em, con là anh hay chị.
+4. Bấm **Lưu**. Các thông tin này chỉ lưu trên iPad, **không** nằm trong mã nguồn trên GitHub.
+5. Sao lưu: ⚙️ → **Sao lưu** → **Tải file sao lưu** (file `em-be-sao-luu-….json`, tách riêng với file sao lưu của ứng dụng Toán).
+
+---
+
 ## Phần 8. Xử lý sự cố thường gặp
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |-----------|------------------------|-----------|
@@ -111,6 +123,7 @@ Khi đội phát triển gửi bản mới:
 | **Không có âm thanh** | iPad đang tắt tiếng, hoặc chưa chạm màn hình lần nào | Bật tiếng, tăng âm lượng; bấm nút **Bắt đầu học** để mở khóa âm thanh |
 | Giọng đọc không phải tiếng Việt | iPad chưa có giọng tiếng Việt | iPad: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng |
 | **Mất lịch sử** | Đã xóa dữ liệu trình duyệt hoặc mở bằng trình duyệt/biểu tượng khác | Mở đúng biểu tượng cũ; khôi phục từ file sao lưu (Phần 7) |
+| Mở `em-be.html` nhưng lại ra **ứng dụng Toán** | iPad còn service worker của bản cũ (trước khi có trang Em bé) | Mở ứng dụng Học Toán một lần cho nó nhận bản mới, đóng hẳn rồi mở lại trang Em bé |
 | Tab **Actions** báo ❌ | Lỗi khi GitHub dựng trang | Kiểm tra kho có file `.nojekyll` ở gốc; bấm vào lần chạy lỗi → **Re-run jobs** |
 
 ---

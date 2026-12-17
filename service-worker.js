@@ -1,11 +1,13 @@
 /**
  * Service worker – cho phép chạy KHÔNG CẦN MẠNG sau lần tải đầu.
+ * Dùng chung cho hai trang cùng thư mục: ứng dụng Toán (index.html) và
+ * trang độc lập "Hành trình của em" (em-be.html).
  *
  * ⚠️ MỖI LẦN CẬP NHẬT MÃ NGUỒN: tăng CACHE_VERSION để iPad nhận bản mới.
  * Thêm file mới (js, json, ảnh, âm thanh…) thì thêm vào PRECACHE
  * (chạy `npm test` để kiểm tra danh sách không thiếu/thừa file).
  */
-const CACHE_VERSION = 'v2.1.0';
+const CACHE_VERSION = 'v2.1.0-em-be-1.0.0';
 const CACHE_NAME = `toan-lop-2-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -67,6 +69,21 @@ const PRECACHE = [
   './assets/icons/icon-512.png',
   './assets/icons/icon-512-maskable.png',
   './assets/icons/apple-touch-icon.png',
+  // Trang độc lập "Hành trình của em"
+  './em-be.html',
+  './em-be.webmanifest',
+  './em-be/em-be.css',
+  './em-be/js/main.js',
+  './em-be/js/calc.js',
+  './em-be/js/store.js',
+  './em-be/js/weeks.js',
+  './em-be/js/art.js',
+  './em-be/js/sound.js',
+  './em-be/js/speech.js',
+  './em-be/icons/apple-touch-icon.png',
+  './em-be/icons/icon-192.png',
+  './em-be/icons/icon-512.png',
+  './em-be/icons/icon-512-maskable.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -93,9 +110,13 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
+  // Mở trang: trả đúng trang được mở (index.html hoặc em-be.html) từ bộ nhớ đệm;
+  // trang lạ thì lấy từ mạng, mất mạng thì về ứng dụng Toán.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((cached) => cached || fetch(req)),
+      caches
+        .match(req, { ignoreSearch: true })
+        .then((cached) => cached || fetch(req).catch(() => caches.match('./index.html'))),
     );
     return;
   }
