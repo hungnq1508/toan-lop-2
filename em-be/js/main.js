@@ -8,14 +8,14 @@
  * Không dùng mã của ứng dụng Toán (chỉ dùng chung thư viện pháo hoa và font).
  */
 import * as C from './calc.js';
-import { weekData, BIRTHDAY, BORN, HOLIDAYS, PHASES, AVERAGE_NOTE, GRAM_NOTE, HEARING_WEEK } from './weeks.js';
+import { weekData, BIRTHDAY, BORN, HOLIDAYS, PHASES, AVERAGE_NOTE, GRAM_NOTE, FOOD_NOTE, HEARING_WEEK } from './weeks.js';
 import * as S from './store.js';
 import * as A from './art.js';
 import { play, unlock, setEnabled } from './sound.js';
 import { speak, stopSpeaking, canSpeak } from './speech.js';
 import confetti from '../../js/lib/confetti.module.js';
 
-export const EMB_VERSION = '1.0.0';
+export const EMB_VERSION = '1.1.0';
 
 const root = document.getElementById('app');
 let data = S.load();
@@ -232,6 +232,7 @@ function itemCard(it) {
             <b class="tl-week">Tuần ${it.week}</b>
             <span class="tl-size"><span class="tl-big-emo">${w.size[0] || '•'}</span> to bằng ${t(w.size[1])}</span>
             ${len || wt ? `<small>${[len, wt].filter(Boolean).join(' · ')}</small>` : ''}
+            ${w.food ? `<small class="tl-food">🍽️ Mẹ ăn: ${w.food.items.map((x) => x[0]).join(' ')}</small>` : ''}
           </span>
         </span>
         <span class="tl-go${needsGift(it) ? ' gift-pulse' : ''}">${needsGift(it) ? '🎁 Mở quà tuần mới' : 'Xem tuần này ▶'}</span>
@@ -405,6 +406,18 @@ function statsHtml(w) {
 
 const tell = (cls, title, text) => `<section class="tell ${cls}"><h2>${title}</h2><p>${text}</p></section>`;
 
+/** Mục "Mẹ ăn gì cho em lớn" (bản 1.1.0). */
+function foodHtml(f) {
+  if (!f) return '';
+  const chips = f.items.map(([emo, name]) => `<li class="food-chip"><span class="food-emo">${emo}</span>${t(name)}</li>`).join('');
+  return `<section class="tell food">
+    <h2>🍽️ Mẹ ăn gì cho ${t('{em}')} lớn?</h2>
+    <ul class="food-list">${chips}</ul>
+    <p>${t(f.why)}</p>
+    <p class="fine food-tip">👨‍👩‍👧 Bố mẹ lưu ý: ${t(f.tip)}. ${FOOD_NOTE}</p>
+  </section>`;
+}
+
 function weekBody(it, w) {
   const notes = [];
   if (w.note) notes.push(`<p class="note">💡 ${t(w.note)}</p>`);
@@ -412,6 +425,7 @@ function weekBody(it, w) {
   return `${statsHtml(w)}
     ${tell('can', `🌟 ${t('{Em}')} làm được gì?`, t(w.can))}
     ${tell('fun', '🤫 Bí mật vui', t(w.fun))}
+    ${foodHtml(w.food)}
     ${tell('todo', `💌 Việc ${t('{anhChi}')} làm cho ${t('{em}')}`, t(w.todo))}
     ${notes.join('')}
     ${w.mm != null || w.cm != null || w.g != null ? `<p class="fine">${AVERAGE_NOTE}</p>` : ''}`;
@@ -427,7 +441,9 @@ function speechOf(it, w) {
   if (w.size) parts.push(`${f('{Em}')} to bằng ${f(w.size[1])}.`);
   if (w.mm != null || w.cm != null) parts.push(`${f('{Em}')} dài khoảng ${C.fmtLength(w)}.`);
   if (w.g != null) parts.push(`${f('{Em}')} nặng khoảng ${C.fmtWeight(w.g)}.`);
-  parts.push(f(w.can), f(w.fun), f(w.todo));
+  parts.push(f(w.can), f(w.fun));
+  if (w.food) parts.push(`Mẹ ăn gì cho ${f('{em}')} lớn: ${w.food.items.map((x) => f(x[1])).join(', ')}.`, f(w.food.why));
+  parts.push(f(w.todo));
   return parts.join(' ');
 }
 
