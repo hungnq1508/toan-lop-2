@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as C from '../em-be/js/calc.js';
-import { START, WEEKS, weekData, HOLIDAYS, BIRTHDAY, BORN } from '../em-be/js/weeks.js';
+import { START, WEEKS, weekData, HOLIDAYS, BIRTHDAY, BORN, FOOD_NOTE } from '../em-be/js/weeks.js';
 import { DEFAULTS, normalize, makeBackup, mergeBackup } from '../em-be/js/store.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -251,7 +251,48 @@ test('Nội dung: số nguyên, chiều dài và cân nặng không giảm theo 
 test('Nội dung: mỗi mục tối đa 2 câu', () => {
   const all = [START, ...WEEKS, BORN].flatMap((w) => TEXT_FIELDS.map((f) => [w.w ?? 'born', f, w[f]]));
   for (const k of ['wish', 'wishEarly', 'gift', 'giftEarly', 'todo', 'teaser']) all.push(['sinh nhật', k, BIRTHDAY[k]]);
+  for (const w of [START, ...WEEKS]) if (w.food) all.push([w.w, 'food.why', w.food.why]);
   for (const [w, f, s] of all) assert.ok(sentences(s).length <= 2, `tuần ${w}, ${f}: quá 2 câu – "${s}"`);
+});
+
+/* ---------------------------------------------------------------- 8b. Mẹ ăn gì cho em lớn (bản 1.1.0) */
+
+/** Món không đưa vào gợi ý: cần kiêng/hạn chế khi mang thai, đồ sống/tái, thuốc bổ (sửa được). */
+const FOOD_AVOID = ['gan', 'rượu', 'bia', 'cà phê', 'trà', 'đu đủ', 'dứa', 'rau ngót', 'rau răm', 'ngải cứu', 'nha đam', 'mướp đắng', 'khổ qua', 'rau sam', 'cá ngừ', 'cá kiếm', 'cá mập', 'cá thu', 'sống', 'tái', 'gỏi', 'sushi', 'phô mai', 'lòng đào', 'nhân sâm', 'nước ngọt', 'thuốc', 'viên uống', 'liều', 'kiêng', 'giảm cân'];
+
+test('Mẹ ăn gì: mốc ngày đầu và tuần 3–42 đều có 2–3 món, câu cho bé và dòng cho bố mẹ', () => {
+  for (const w of [START, ...WEEKS]) {
+    const f = w.food;
+    assert.ok(f, `tuần ${w.w} thiếu mục "Mẹ ăn gì"`);
+    assert.ok(Array.isArray(f.items) && f.items.length >= 2 && f.items.length <= 3, `tuần ${w.w}: cần 2–3 món`);
+    for (const it of f.items) assert.ok(Array.isArray(it) && it[0] && typeof it[1] === 'string' && it[1].length > 1, `tuần ${w.w}: món sai dạng`);
+    assert.equal(new Set(f.items.map((x) => x[1])).size, f.items.length, `tuần ${w.w}: món trùng`);
+    assert.ok(typeof f.why === 'string' && f.why.length > 10, `tuần ${w.w} thiếu câu "why"`);
+    assert.ok(typeof f.tip === 'string' && f.tip.length > 3, `tuần ${w.w} thiếu dòng cho bố mẹ`);
+  }
+  assert.match(FOOD_NOTE, /chín/);
+  assert.match(FOOD_NOTE, /bác sĩ/);
+});
+
+test('Mẹ ăn gì: không gợi ý món cần kiêng, đồ sống, thuốc bổ', () => {
+  for (const w of [START, ...WEEKS]) {
+    const text = [...w.food.items.map((x) => x[1]), w.food.why, w.food.tip].join('\n');
+    for (const word of FOOD_AVOID) {
+      const re = new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'iu');
+      assert.ok(!re.test(text), `tuần ${w.w}: có "${word}"`);
+    }
+  }
+});
+
+test('Mẹ ăn gì: các tuần kế tiếp không lặp y hệt nhau, có đủ nhóm chất chính', () => {
+  const all = [START, ...WEEKS];
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1].food.items.map((x) => x[1]).sort().join('|');
+    const b = all[i].food.items.map((x) => x[1]).sort().join('|');
+    assert.notEqual(a, b, `tuần ${all[i].w} lặp y hệt tuần trước`);
+  }
+  const tips = all.map((w) => w.food.tip).join(' ');
+  for (const k of ['folate', 'sắt', 'can-xi', 'chất đạm', 'omega-3', 'i-ốt', 'vitamin C', 'chất xơ', 'nước']) assert.ok(tips.includes(k), `thiếu nhóm "${k}"`);
 });
 
 const BANNED = ['phôi', 'thai nhi', 'tử cung', 'nước ối', 'IUI', 'tam cá nguyệt', 'sảy', 'dị tật', 'biến chứng', 'nguy hiểm', 'bệnh', 'đau', 'kim tiêm', 'máu', 'mổ', 'chết', 'sinh non'];

@@ -114,6 +114,7 @@ Trang độc lập `em-be.html` (cùng cấp `index.html`), mã trong thư mục
 
 - **Thông tin riêng không nằm trong mã nguồn**: ngày IUI, ngày sinh của con… chỉ nhập trong Cài đặt trên iPad (kiểm thử chặn việc ghi ngày cụ thể vào mã).
 - **Nội dung từng tuần** ở `em-be/js/weeks.js` (chỉ là dữ liệu). Số đo là số trung bình tham khảo, **cần đối chiếu với nguồn y khoa** trước khi dùng (ghi chú ở đầu file).
+- Từ bản 1.1.0, mỗi mốc tuần có mục **"🍽️ Mẹ ăn gì cho em lớn?"** (trường `food` trong `em-be/js/weeks.js`): 2–3 món ăn, một câu cho bé và một dòng chữ nhỏ cho bố mẹ. Chỉ là gợi ý chung, **cần đối chiếu nguồn dinh dưỡng** và theo lời khuyên của bác sĩ.
 - Thử trên máy: `npm run serve` rồi mở `http://localhost:8080/em-be.html?ngay=2027-01-01` (tham số `ngay` giả lập ngày hôm nay, chỉ có tác dụng trên `localhost`).
 - Kiểm thử: `tests/em-be.test.mjs` (tính tuần, mốc sinh nhật, trạng thái mốc, kiểm tra ngày nhập, nội dung an toàn cho trẻ, sao lưu, tính độc lập với ứng dụng Toán, service worker).
 - Biểu tượng: `python3 tools/make-em-be-icons.py`.
