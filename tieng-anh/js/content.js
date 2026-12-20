@@ -1,6 +1,6 @@
 /**
  * Trang "Ôn Tiếng Anh lớp 2" – NỘI DUNG (chỉ là dữ liệu). Sửa từ, câu, nghĩa thì chỉ cần sửa file này.
- * Nguồn: Phụ lục A, B của requirement/20261220_tu-vung-tieng-anh.md.
+ * Nguồn: Phụ lục A, B của tài liệu yêu cầu ngày 20/12/2026 (không nằm trong kho mã).
  * ⚠️ Phụ huynh đối chiếu với sách của bé trước khi dùng.
  *
  * Từ:  { id, unit, en, vi, note }   note: ghi chú phân biệt nghĩa, cũng hiện và được đọc cho bé ('' = không có)

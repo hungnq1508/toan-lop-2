@@ -124,7 +124,7 @@ Trang độc lập `em-be.html` (cùng cấp `index.html`), mã trong thư mục
 
 ## Trang "Ôn Tiếng Anh lớp 2"
 
-Trang độc lập `tieng-anh.html` (cùng cấp `index.html`), mã trong thư mục `tieng-anh/`. Chỉ dùng chung file font và service worker; dữ liệu lưu ở khoá `ta2:data`. Yêu cầu: [`requirement/20261220_tu-vung-tieng-anh.md`](requirement/20261220_tu-vung-tieng-anh.md).
+Trang độc lập `tieng-anh.html` (cùng cấp `index.html`), mã trong thư mục `tieng-anh/`. Chỉ dùng chung file font và service worker; dữ liệu lưu ở khoá `ta2:data`.
 
 | Bài | Nội dung |
 |---|---|
