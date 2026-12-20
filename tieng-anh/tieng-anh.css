@@ -137,6 +137,13 @@ b { font-weight: 900; }
 .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(20, 41, 28, 0.5); }
 .dialog { outline: none; max-width: 560px; padding: 32px 28px; border-radius: 28px; background: #fff; display: grid; gap: 24px; text-align: center; font-size: 28px; font-weight: 700; }
 
+/* ---------- Chọn giọng đọc ---------- */
+.dialog:has(.voices) { max-height: 90vh; overflow-y: auto; }
+.voices { display: grid; gap: 12px; padding: 4px; }
+.voice { border: 3px solid var(--line); box-shadow: none; }
+.voice[aria-pressed='true'] { border-color: var(--green); background: var(--green-soft); }
+.voice[aria-pressed='true']::after { content: ' ✓'; color: var(--green); }
+
 @media (max-width: 600px) {
   .exam-top { gap: 6px; padding-inline: 12px; }
   .btn-stop { padding-inline: 4px; font-size: 16px; }

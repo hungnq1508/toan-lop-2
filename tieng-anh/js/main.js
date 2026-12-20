@@ -10,9 +10,9 @@ import * as T from './timer.js';
 import { itemView, resultRows, score } from './view.js';
 import * as store from './store.js';
 import { play, unlock, setEnabled } from './sound.js';
-import { speak, stopSpeaking, canSpeak, onVoices } from './speech.js';
+import { speak, stopSpeaking, canSpeak, onVoices, setViVoice, viVoices, currentViVoice } from './speech.js';
 
-export const TA_VERSION = '1.0.0';
+export const TA_VERSION = '1.1.0';
 
 const TICK_MS = 200;
 const TAP_LOCK_MS = 600; // bấm nhanh hai lần chỉ tính một lần
@@ -32,6 +32,7 @@ const linesHtml = (lines) => lines.map((l) => `<span class="line">${esc(l)}</spa
 
 let data = store.load();
 setEnabled(data.sound);
+setViVoice(data.viVoice);
 const update = (patch) => (data = store.save({ ...data, ...patch }));
 
 /* ---------- Giữ màn hình sáng khi làm bài ---------- */
@@ -110,6 +111,45 @@ function dayText(ms) {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
+const VOICE_SAMPLE = 'Chào con! Cầu vồng. Tớ thích bỏng ngô.';
+
+/** Nút chọn giọng ghi tên giọng đang dùng; máy chưa có giọng tiếng Việt thì ẩn. */
+function paintVoiceButton() {
+  const b = $('#voice-pick');
+  if (!b) return;
+  b.hidden = !canSpeak('vi');
+  b.querySelector('b').textContent = viVoices().find((v) => v.uri === currentViVoice())?.name ?? '';
+}
+
+function openVoices() {
+  closeDialog();
+  const el = document.createElement('div');
+  el.className = 'overlay';
+  el.innerHTML = `<div class="dialog" tabindex="-1" role="dialog" aria-modal="true" aria-label="Chọn giọng đọc">
+    <p>Bấm vào từng giọng để nghe thử</p>
+    <div class="voices">${viVoices()
+      .map((v) => `<button class="btn voice" data-uri="${esc(v.uri)}" aria-pressed="${v.uri === currentViVoice()}">🔊 ${esc(v.name)}</button>`)
+      .join('')}</div>
+    <p class="hint">Muốn có thêm giọng hoặc giọng rõ hơn (Nâng cao), bố mẹ tải tại: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt, rồi mở lại trang.</p>
+    <div class="row"><button class="btn btn-main" data-close>Xong</button></div>
+  </div>`;
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-uri]');
+    if (b) {
+      update({ viVoice: b.dataset.uri });
+      setViVoice(data.viVoice);
+      el.querySelectorAll('[data-uri]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      paintVoiceButton();
+      speak(VOICE_SAMPLE);
+    } else if (e.target === el || e.target.closest('[data-close]')) {
+      stopSpeaking();
+      closeDialog();
+    }
+  });
+  document.body.appendChild(el);
+  el.querySelector('.dialog').focus();
+}
+
 const VOICE_HINT = 'Máy chưa có giọng đọc tiếng Việt, con vẫn làm bài bằng chữ được. Bố mẹ tải giọng tại: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt.';
 
 function home() {
@@ -129,9 +169,11 @@ function home() {
     <h1>Ôn Tiếng Anh lớp 2</h1>
     <p class="sub">Nghe tiếng Việt, viết tiếng Anh ra giấy</p>
     <div class="cards">${card('word')}${card('sentence')}</div>
-    <div class="row">${toggle('sound', '🔔', 'Âm thanh')}${toggle('voice', '🔊', 'Tự đọc')}</div>
+    <div class="row">${toggle('sound', '🔔', 'Âm thanh')}${toggle('voice', '🔊', 'Tự đọc')}<button class="btn toggle" id="voice-pick">🗣️ Giọng đọc: <b></b></button></div>
     <p class="hint" id="voice-hint" ${canSpeak('vi') ? 'hidden' : ''}>${VOICE_HINT}</p>
   </main>`;
+  paintVoiceButton();
+  on('#voice-pick', openVoices);
   root.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => go('prepare', { type: b.dataset.type })));
   root.querySelectorAll('[data-toggle]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -378,6 +420,7 @@ function result() {
 
 /* ---------- Danh sách giọng đọc tải xong ---------- */
 onVoices(() => {
+  paintVoiceButton();
   if ($('#voice-hint')) $('#voice-hint').hidden = canSpeak('vi');
   if ($('[data-speak]')) $('[data-speak]').hidden = !canSpeak('vi');
   root.querySelectorAll('[data-en]').forEach((b) => (b.hidden = !canSpeak('en')));
