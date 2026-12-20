@@ -1,0 +1,18 @@
+{
+  "id": "./tieng-anh.html",
+  "name": "Ôn Tiếng Anh lớp 2",
+  "short_name": "Tiếng Anh",
+  "description": "Nghe nghĩa tiếng Việt, viết từ và câu tiếng Anh ra giấy có giới hạn thời gian.",
+  "lang": "vi",
+  "start_url": "./tieng-anh.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f0fdf4",
+  "theme_color": "#f0fdf4",
+  "icons": [
+    { "src": "./tieng-anh/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./tieng-anh/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./tieng-anh/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
