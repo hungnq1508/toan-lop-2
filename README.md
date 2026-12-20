@@ -8,7 +8,7 @@ Không cần đăng nhập, không máy chủ, không quảng cáo, không thu t
 
 > Kho này còn có hai **trang độc lập** không liên quan tới việc học Toán:
 > - [`tieng-anh.html`](tieng-anh.html) – **"Ôn Tiếng Anh lớp 2"**, nghe tiếng Việt rồi viết từ và câu tiếng Anh ra giấy (xem mục [Trang "Ôn Tiếng Anh lớp 2"](#trang-ôn-tiếng-anh-lớp-2)).
-> - [`em-be.html`](em-be.html) – **"Hành trình của em"**, dòng thời gian em bé lớn lên trong bụng mẹ theo từng tuần cho anh/chị nhỏ theo dõi (xem mục [Trang "Hành trình của em"](#trang-hành-trình-của-em)).
+> - [`em-be.html`](em-be.html) – **"Hành trình của em"**, dòng thời gian em bé lớn lên trong bụng mẹ theo từng tuần, từng ngày cho anh/chị nhỏ theo dõi (xem mục [Trang "Hành trình của em"](#trang-hành-trình-của-em)).
 
 ## Tính năng
 
@@ -117,6 +117,7 @@ Trang độc lập `em-be.html` (cùng cấp `index.html`), mã trong thư mục
 - **Thông tin riêng không nằm trong mã nguồn**: ngày IUI, ngày sinh của con… chỉ nhập trong Cài đặt trên iPad (kiểm thử chặn việc ghi ngày cụ thể vào mã).
 - **Nội dung từng tuần** ở `em-be/js/weeks.js` (chỉ là dữ liệu). Số đo là số trung bình tham khảo, **cần đối chiếu với nguồn y khoa** trước khi dùng (ghi chú ở đầu file).
 - Từ bản 1.1.0, mỗi mốc tuần có mục **"🍽️ Mẹ ăn gì cho em lớn?"** (trường `food` trong `em-be/js/weeks.js`): 2–3 món ăn, một câu cho bé và một dòng chữ nhỏ cho bố mẹ. Chỉ là gợi ý chung, **cần đối chiếu nguồn dinh dưỡng** và theo lời khuyên của bác sĩ.
+- Từ bản 1.2.0, giữa hai mốc tuần có **sáu mốc ngày** (từ tuần 11), mỗi ngày một kiểu quà nhỏ: 🔍 nhìn em thật gần, 🎨 cùng làm, 💬 em thì thầm, 🤔 đoán xem, 🐘 em bé muôn loài, 🎀 hé lộ ngày mai. Chỉ tuần hiện tại bung ra trên dòng thời gian, tuần đã qua xem lại trong thẻ tuần. Nội dung ở `em-be/js/days.js`. Câu 🎀 đố về `size` của tuần sau, nên đổi `size` trong `weeks.js` thì phải sửa câu đố tương ứng.
 - Thử trên máy: `npm run serve` rồi mở `http://localhost:8080/em-be.html?ngay=2027-01-01` (tham số `ngay` giả lập ngày hôm nay, chỉ có tác dụng trên `localhost`).
 - Kiểm thử: `tests/em-be.test.mjs` (tính tuần, mốc sinh nhật, trạng thái mốc, kiểm tra ngày nhập, nội dung an toàn cho trẻ, sao lưu, tính độc lập với ứng dụng Toán, service worker).
 - Biểu tượng: `python3 tools/make-em-be-icons.py`.

@@ -184,6 +184,32 @@ small { font-size: 18px; color: var(--muted); }
 .tl-go { align-self: flex-end; font-weight: 900; color: var(--accent); font-size: 22px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); }
 .gift-pulse { animation: wiggle 1.6s ease-in-out infinite; }
 
+/* Mốc ngày: quà nhỏ giữa hai mốc tuần */
+.tl-item.k-day { margin: 6px 0; align-items: center; }
+.tl-item.k-day .tl-dot { width: 20px; height: 20px; margin: 22px 0 0; align-self: start; border-width: 4px; }
+.tl-item.k-day.st-today .tl-dot { width: 30px; height: 30px; margin-top: 18px; background: var(--accent); border-color: #fff; box-shadow: 0 0 0 4px var(--accent); }
+.day-row {
+  width: 100%; min-height: 60px; padding: 8px 16px; border: 0; background: none; border-radius: 20px;
+  text-align: left; display: flex; align-items: center; gap: 12px;
+}
+.day-row.locked { background: #f8fafc; box-shadow: none; border: 2px dashed #cbd5e1; color: #475569; }
+.day-row.locked .day-emo { filter: grayscale(0.6); opacity: 0.7; }
+.day-emo { font-size: 30px; min-width: 38px; text-align: center; flex: none; }
+.day-name { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.day-name b { font-size: 22px; }
+.day-box { border-radius: 20px; }
+.day-box.today { border: 3px solid var(--accent); }
+.day-row .tl-go { align-self: center; white-space: nowrap; }
+.day-panel { padding: 2px 18px 16px; display: grid; gap: 12px; justify-items: start; }
+.day-panel.pop { animation: daypop 0.45s ease-out; }
+@keyframes daypop { from { opacity: 0; transform: scale(0.94); } 60% { transform: scale(1.02); } to { opacity: 1; transform: none; } }
+.day-text { font-size: 24px; }
+.day-answer, .day-hint { font-weight: 700; background: var(--accent-soft); border-radius: 16px; padding: 10px 16px; }
+.day-hint { font-size: 20px; }
+.tell.week-days { border-left-color: #a78bfa; }
+.day-list { display: grid; gap: 10px; }
+.day-list .day-box { box-shadow: none; border: 2px solid var(--line); }
+
 /* Mốc sinh nhật con – nổi bật nhất trang */
 .tl-item.k-birthday { margin: 24px 0; }
 .tl-item.k-birthday .tl-dot {
@@ -375,7 +401,7 @@ small { font-size: 18px; color: var(--muted); }
   .hero { grid-template-columns: 110px 1fr; padding: 16px; }
   .hero-art { width: 110px; }
   .hero-big { font-size: 24px; }
-  .hero-big .num { font-size: 34px; }
+  .hero-big .num { font-size: 28px; }
   .d-head { grid-template-columns: 130px 1fr; }
   .tl-cur { flex-direction: column; align-items: flex-start; gap: 6px; }
   .tl-cur-art { width: 110px; }

@@ -9,15 +9,18 @@
  */
 import * as C from './calc.js';
 import { weekData, BIRTHDAY, BORN, HOLIDAYS, PHASES, AVERAGE_NOTE, GRAM_NOTE, FOOD_NOTE, HEARING_WEEK } from './weeks.js';
+import { dayData } from './days.js';
 import * as S from './store.js';
 import * as A from './art.js';
 import { play, unlock, setEnabled } from './sound.js';
 import { speak, stopSpeaking, canSpeak } from './speech.js';
 import confetti from '../../js/lib/confetti.module.js';
 
-export const EMB_VERSION = '1.1.0';
+export const EMB_VERSION = '1.2.0';
 
 const root = document.getElementById('app');
+// Trang tự cuộn tới hôm nay; không để trình duyệt khôi phục vị trí cũ đè lên khi tải lại
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let data = S.load();
 setEnabled(data.sound);
 
@@ -128,7 +131,7 @@ function renderWelcome() {
     ${bar({ title: 'Hành trình của em', right: soundBtn() })}
     <main class="welcome-main">
       <div class="welcome-art">${A.baby(5, { label: 'Em bé đang ngủ' })}<span class="zzz" aria-hidden="true">💤</span></div>
-      <h2>Trang này theo dõi em bé trong bụng mẹ lớn lên từng tuần.</h2>
+      <h2>Trang này theo dõi em bé trong bụng mẹ lớn lên từng ngày.</h2>
       <p>Nhờ bố mẹ cài đặt trang trước nhé!</p>
       <button class="btn btn-main" data-act="parent">⚙️ Dành cho bố mẹ</button>
     </main>
@@ -165,7 +168,7 @@ function heroHtml(m) {
             <p>Còn <b>${g.start - today()} ngày</b> nữa.</p>`;
   } else {
     const wk = Math.min(C.MAX_WEEK, Math.max(2, g.week));
-    main = `<p class="hero-big">Hôm nay <b>${esc(n.em)}</b> được <b class="num">${wk} tuần</b> rồi!</p>
+    main = `<p class="hero-big">Hôm nay <b>${esc(n.em)}</b> được <b class="num">${wk} tuần${g.week === wk && g.day ? ` ${g.day} ngày` : ''}</b> rồi!</p>
             ${m.pastDue ? `<p class="hero-line">Sắp gặp ${t('{em}')} rồi! 💕</p>` : `<p class="hero-line">Còn <b class="num-s">${g.daysLeft} ngày</b> nữa là gặp ${t('{em}')} · Ngày dự sinh: <b>${C.fmtDateFull(g.due)}</b></p>`}`;
   }
   let bdayLine = '';
@@ -274,19 +277,114 @@ function itemCard(it) {
   </button>`;
 }
 
+/* ---------- Mốc ngày: quà nhỏ giữa hai mốc tuần (bản 1.2.0) ---------- */
+const WEEKDAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const dayLabel = (day) => `${WEEKDAY[C.weekday(day)]} ${fmt(day)}`;
+const daysOf = (m, week) => C.daysOfWeek(m, week, today()).filter((it) => dayData(it.week, it.d));
+const isOpened = (it) => data.openedDays.includes(it.key);
+const dayNames = (c) => (c.kind === 'whisper' ? C.whisperNames(data) : N());
+
+/** Đáp án của "Hé lộ ngày mai": chỉ nói khi tuần sau đã mở, và tuần sau còn so kích thước (tới tuần 40). */
+function teaserAnswer(it, m) {
+  const next = m.items.find((x) => x.kind === 'week' && x.week === it.week + 1);
+  if (!next || next.week > C.DUE_WEEK) return '';
+  if (next.locked) return `Đáp án nằm trong hộp quà tuần ${next.week}.`;
+  const [emo, name] = weekData(next.week).size;
+  return `Đáp án: ${emo} ${C.fill(name, N())}.`;
+}
+
+function dayPanel(it, m) {
+  const c = dayData(it.week, it.d);
+  const text = esc(C.fill(c.text, dayNames(c)));
+  const hint = c.kind === 'teaser' ? teaserAnswer(it, m) : '';
+  return `<p class="day-text">${c.kind === 'whisper' ? `“${text}”` : text}</p>
+    ${c.answer ? `<button class="btn btn-small btn-soft day-flip" data-flip>👀 Xem đáp án</button><p class="day-answer" hidden>${t(c.answer)}</p>` : ''}
+    ${hint ? `<p class="day-hint">${esc(hint)}</p>` : ''}
+    ${canSpeak() ? `<button class="btn btn-small btn-speak" data-say="${it.key}">🔊 Nghe</button>` : ''}`;
+}
+
+/** Một dòng quà nhỏ; `expanded` = mở sẵn nội dung. */
+function dayCard(it, m, expanded = false) {
+  const c = dayData(it.week, it.d);
+  const title = t(c.title);
+  if (it.locked) {
+    return `<button class="card day-row locked" data-day-locked="${it.key}">
+      <span class="day-emo">${c.icon}</span>
+      <span class="day-name"><b>${title}</b><small>${dayLabel(it.day)}${it.labels.map((l) => ` ${l.icon}`).join('')}</small></span>
+      <span aria-label="Chưa mở">🔒</span>
+    </button>`;
+  }
+  const fresh = !isOpened(it) && m.current?.week === it.week;
+  const when = it.state === 'today' ? `Hôm nay · ${dayLabel(it.day)}` : dayLabel(it.day);
+  return `<div class="card day-box${it.state === 'today' ? ' today' : ''}">
+    <button class="day-row" data-day="${it.key}" aria-expanded="${expanded}">
+      <span class="day-emo">${c.icon}</span>
+      <span class="day-name"><b>${title}</b><small>${when}</small></span>
+      ${fresh ? `<span class="tl-go${it.state === 'today' ? ' gift-pulse' : ''}">🎁 Mở</span>` : '<span class="tl-check" aria-hidden="true">✓</span>'}
+    </button>
+    <div class="day-panel"${expanded ? '' : ' hidden'}>
+      ${it.labels.length ? `<div class="chips">${it.labels.map((l) => `<span class="chip">${l.icon} ${t(l.title)}</span>`).join('')}</div>` : ''}
+      ${dayPanel(it, m)}
+    </div>
+  </div>`;
+}
+
+/** Xử lý chạm trong các dòng quà nhỏ. @returns {boolean} đã xử lý */
+function onDayClick(e, days) {
+  const el = e.target.closest('[data-day], [data-day-locked], [data-flip], [data-say]');
+  if (!el) return false;
+  unlock();
+  const find = (key) => days.find((x) => x.key === +key);
+  if (el.dataset.dayLocked) {
+    const it = find(el.dataset.dayLocked);
+    play('nope');
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    toast(it.daysUntil === 1 ? 'Quà này ngày mai mới mở nhé!' : `Quà này mở vào ${dayLabel(it.day)}, còn ${it.daysUntil} ngày nữa nhé!`);
+  } else if (el.dataset.day) {
+    const it = find(el.dataset.day);
+    const panel = el.nextElementSibling;
+    panel.hidden = !panel.hidden;
+    el.setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) stopSpeaking();
+    const go = el.querySelector('.tl-go');
+    play(go ? 'ting' : 'tap');
+    if (go) {
+      go.outerHTML = '<span class="tl-check" aria-hidden="true">✓</span>';
+      panel.classList.add('pop');
+    }
+    if (!isOpened(it)) data = S.save({ openedDays: [...data.openedDays, it.key] });
+  } else if (el.dataset.say) {
+    const it = find(el.dataset.say);
+    const c = dayData(it.week, it.d);
+    const shown = el.parentElement.querySelector('.day-answer:not([hidden])');
+    speak([C.fill(c.title, N()) + '.', C.fill(c.text, dayNames(c)), shown ? C.fill(c.answer, N()) : ''].join(' '));
+  } else {
+    play('tap');
+    el.nextElementSibling.hidden = false;
+    el.hidden = true;
+  }
+  return true;
+}
+
 function renderTimeline({ focus } = {}) {
   const m = model();
+  // Chỉ tuần hiện tại bung ra các mốc ngày; trùng ngày thì mốc khác đứng trước mốc ngày
+  const days = m.current?.kind === 'week' ? daysOf(m, m.current.week) : [];
+  const rows = [...m.items, ...days].sort((a, b) => a.day - b.day || (a.kind === 'day') - (b.kind === 'day'));
+  const todayIt = days.find((x) => x.state === 'today') || (m.birthday?.state === 'today' ? m.birthday : m.current);
   let html = '';
   let phase = 0;
-  for (const it of m.items) {
+  for (const it of rows) {
     if (it.phase !== phase) {
       phase = it.phase;
       const p = PHASES[phase];
       html += `<li class="tl-phase ph-${phase}"><span class="tl-phase-ico">${p.icon}</span><span><b>${p.title}</b><small>${p.sub}</small></span></li>`;
     }
     html += `<li class="tl-item k-${it.kind} st-${it.state} ph-${it.phase}" id="it-${it.id}">
-      <span class="tl-dot" aria-hidden="true">${dotIcon(it)}</span>
-      <div class="tl-body">${itemCard(it)}</div>
+      <span class="tl-dot" aria-hidden="true">${it.kind === 'day' ? '' : dotIcon(it)}</span>
+      <div class="tl-body">${it.kind === 'day' ? dayCard(it, m, it.state === 'today' && isOpened(it)) : itemCard(it)}</div>
     </li>`;
   }
   root.innerHTML = `
@@ -297,11 +395,12 @@ function renderTimeline({ focus } = {}) {
       <ol class="tl">${html}</ol>
       <p class="fine">${AVERAGE_NOTE}</p>
     </main>
-    ${m.current ? '<button class="fab" data-act="now" hidden>📍 Tuần này</button>' : ''}
+    ${m.current ? '<button class="fab" data-act="now" hidden>📍 Hôm nay</button>' : ''}
   </div>`;
 
   const screen = root.querySelector('.timeline');
   screen.addEventListener('click', (e) => {
+    if (onDayClick(e, days)) return;
     const el = e.target.closest('[data-open], [data-locked], [data-act]');
     if (!el) return;
     unlock();
@@ -316,17 +415,17 @@ function renderTimeline({ focus } = {}) {
       el.classList.add('shake');
       toast(`Chưa tới tuần này đâu, còn ${it.daysUntil} ngày nữa nhé!`);
     } else if (el.dataset.act === 'parent') go('gate');
-    else if (el.dataset.act === 'now') scrollToItem(m.current.id, true);
+    else if (el.dataset.act === 'now') scrollToItem(todayIt.id, true);
   });
 
-  // Tự cuộn đến tuần hiện tại (hoặc mốc vừa xem)
-  const target = focus || m.current?.id || (m.born != null ? 'born' : null);
+  // Tự cuộn đến hôm nay (hoặc mốc vừa xem); quà tuần chưa mở thì ưu tiên quà tuần
+  const target = focus || (m.current && needsGift(m.current) ? m.current.id : todayIt?.id) || (m.born != null ? 'born' : null);
   if (target) requestAnimationFrame(() => scrollToItem(target, false));
 
-  // Nút "📍 Tuần này" khi tuần hiện tại đã khuất
+  // Nút "📍 Hôm nay" khi mốc hôm nay đã khuất
   let io = null;
   const fab = screen.querySelector('.fab');
-  const cur = m.current && document.getElementById(`it-${m.current.id}`);
+  const cur = m.current && document.getElementById(`it-${todayIt.id}`);
   if (fab && cur && 'IntersectionObserver' in window) {
     io = new IntersectionObserver(([en]) => (fab.hidden = en.isIntersecting), { threshold: 0.2 });
     io.observe(cur);
@@ -447,6 +546,12 @@ function speechOf(it, w) {
   return parts.join(' ');
 }
 
+/** Mục "Quà nhỏ trong tuần" trong thẻ của tuần đã qua. */
+function weekDaysHtml(days, m) {
+  if (!days.length) return '';
+  return `<section class="tell week-days"><h2>🎀 Quà nhỏ trong tuần</h2><div class="day-list">${days.map((d) => dayCard(d, m)).join('')}</div></section>`;
+}
+
 function renderDetail({ id }) {
   const m = model();
   const it = m.items.find((x) => x.id === id);
@@ -454,6 +559,7 @@ function renderDetail({ id }) {
     queueMicrotask(() => go('timeline'));
     return;
   }
+  const days = it.kind === 'week' && it.state === 'past' ? daysOf(m, it.week) : [];
   const nav = navigable(m);
   const idx = nav.indexOf(it);
   const prev = nav[idx - 1];
@@ -478,7 +584,7 @@ function renderDetail({ id }) {
         ${labelsHtml(it)}
       </div>
     </div>`;
-    body = weekBody(it, w);
+    body = weekBody(it, w) + weekDaysHtml(days, m);
     say = speechOf(it, w);
   } else if (it.kind === 'birthday') {
     const w = weekData(it.week);
@@ -549,6 +655,7 @@ function renderDetail({ id }) {
 
   const screen = root.querySelector('.detail');
   screen.addEventListener('click', (e) => {
+    if (onDayClick(e, days)) return;
     const el = e.target.closest('[data-act], [data-go]');
     if (!el) return;
     unlock();

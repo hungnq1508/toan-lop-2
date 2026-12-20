@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as C from '../em-be/js/calc.js';
 import { START, WEEKS, weekData, HOLIDAYS, BIRTHDAY, BORN, FOOD_NOTE } from '../em-be/js/weeks.js';
+import { DAYS, DAY_KINDS, FIRST_DAY_WEEK, dayData } from '../em-be/js/days.js';
 import { DEFAULTS, normalize, makeBackup, mergeBackup } from '../em-be/js/store.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -298,7 +299,7 @@ test('Mẹ ăn gì: các tuần kế tiếp không lặp y hệt nhau, có đủ
 const BANNED = ['phôi', 'thai nhi', 'tử cung', 'nước ối', 'IUI', 'tam cá nguyệt', 'sảy', 'dị tật', 'biến chứng', 'nguy hiểm', 'bệnh', 'đau', 'kim tiêm', 'máu', 'mổ', 'chết', 'sinh non'];
 
 test('Từ ngữ an toàn cho trẻ: nội dung không có từ cấm', () => {
-  const src = fs.readFileSync(path.join(root, 'em-be/js/weeks.js'), 'utf8');
+  const src = ['weeks.js', 'days.js'].map((f) => fs.readFileSync(path.join(root, 'em-be/js', f), 'utf8')).join('\n');
   const strings = [...src.matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1]).join('\n');
   for (const word of BANNED) {
     const re = new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'iu');
@@ -307,7 +308,7 @@ test('Từ ngữ an toàn cho trẻ: nội dung không có từ cấm', () => {
 });
 
 test('Chỗ trống trong nội dung chỉ dùng {em} {Em} {anhChi} {AnhChi}', () => {
-  const src = fs.readFileSync(path.join(root, 'em-be/js/weeks.js'), 'utf8');
+  const src = ['weeks.js', 'days.js'].map((f) => fs.readFileSync(path.join(root, 'em-be/js', f), 'utf8')).join('\n');
   const keys = new Set([...src.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
   assert.deepEqual([...keys].filter((k) => !['em', 'Em', 'anhChi', 'AnhChi'].includes(k)), []);
 });
@@ -339,6 +340,89 @@ test('Định dạng cân nặng, chiều dài, ngày', () => {
   assert.equal(C.fmtLength({ cm: 5 }), '5 cm');
   assert.equal(C.fmtDate(D('2026-12-01'), D('2026-11-24')), '01/12');
   assert.equal(C.fmtDate(D('2027-06-15'), D('2026-11-24')), '15/06/2027');
+});
+
+/* ---------------------------------------------------------------- 8c. Mốc ngày (bản 1.2.0) */
+
+const daysAt = (c, date, week) => {
+  const m = C.buildTimeline(c, D(date), HOLIDAYS);
+  return C.daysOfWeek(m, week, D(date));
+};
+
+test('Mốc ngày: 04/12/2026 là 12 tuần 3 ngày → 2 ngày đã qua, 1 hôm nay, 3 ngày còn khoá', () => {
+  const l = daysAt(cfg(), '2026-12-04', 12);
+  assert.deepEqual(l.map((x) => x.d), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(l.map((x) => x.state), ['past', 'past', 'today', 'future', 'future', 'future']);
+  assert.deepEqual(l.map((x) => x.locked), [false, false, false, true, true, true]);
+  assert.equal(C.toYMD(l[0].day), '2026-12-02');
+  assert.equal(l[2].key, 12 * 7 + 3);
+  // Sang tuần 13: cả sáu ngày của tuần 12 xem lại được; ngày đầu tuần không có mốc ngày "hôm nay"
+  assert.ok(daysAt(cfg(), '2026-12-08', 12).every((x) => x.state === 'past' && !x.locked));
+  assert.ok(daysAt(cfg(), '2026-12-08', 13).every((x) => x.state === 'future'));
+});
+
+test('Mốc ngày: ngày sinh nhật con không có mốc ngày; ngày lễ gắn đúng ngày', () => {
+  const l = daysAt(cfg({ childBirthday: BDAY }), '2027-03-27', 28);
+  assert.equal(l.length, 5);
+  assert.ok(l.every((x) => C.toYMD(x.day) !== '2027-03-27' && x.state !== 'today'));
+  const xmas = daysAt(cfg(), '2026-12-25', 15).filter((x) => x.labels.length);
+  assert.deepEqual(xmas.map((x) => C.toYMD(x.day)), ['2026-12-25']);
+});
+
+test('Mốc ngày: em chào đời → ẩn ngày sau đó, ngày trước vẫn mở; đổi ngày dự sinh → đi theo tuổi của em', () => {
+  const born = { date: '2027-06-12', weightG: null, lengthCm: null };
+  const l = daysAt(cfg({ born }), '2027-06-20', 39);
+  assert.deepEqual(l.map((x) => x.d), [1, 2, 3, 4]);
+  assert.ok(l.every((x) => !x.locked));
+  const moved = daysAt(cfg({ dueDate: '2027-06-19' }), '2026-12-09', 12);
+  const t = moved.find((x) => x.state === 'today');
+  assert.deepEqual([t.week, t.d, t.key], [12, 4, 88]);
+});
+
+const dayTexts = (w) => DAYS[w].map((x, i) => [i + 1, ...(Array.isArray(x) ? x : [x])]);
+
+test('Nội dung mốc ngày: tuần 11–42 đủ 6 ngày, tối đa 2 câu và 35 chữ, không trùng, không có số đo', () => {
+  assert.deepEqual(Object.keys(DAYS).map(Number), Array.from({ length: 42 - FIRST_DAY_WEEK + 1 }, (_, i) => i + FIRST_DAY_WEEK));
+  const seen = new Set();
+  let n = 0;
+  for (const w of Object.keys(DAYS)) {
+    assert.equal(DAYS[w].length, 6, `tuần ${w}`);
+    assert.ok(Array.isArray(DAYS[w][3]) && DAYS[w][3].length === 2, `tuần ${w}: câu đố cần đáp án`);
+    for (const [d, ...texts] of dayTexts(w)) {
+      n++;
+      for (const s of texts) {
+        assert.ok(s.length > 10 && sentences(s).length <= 2, `tuần ${w} ngày ${d}: quá dài – "${s}"`);
+        assert.ok(s.split(/\s+/).length <= 35, `tuần ${w} ngày ${d}: quá 35 chữ`);
+        assert.ok(!/\d\s*(mm|cm|g|kg)(?![\p{L}])/u.test(s), `tuần ${w} ngày ${d}: có số đo`);
+        assert.ok(!seen.has(s), `trùng: "${s}"`);
+        seen.add(s);
+      }
+    }
+  }
+  assert.equal(n, 192);
+  assert.equal(dayData(10, 1), null);
+  assert.equal(dayData(12, 7), null);
+  assert.equal(Object.keys(DAY_KINDS).length, 6);
+});
+
+test('Nội dung mốc ngày: câu hé lộ không nói trước đáp án của tuần sau', () => {
+  for (let w = FIRST_DAY_WEEK; w < 40; w++) {
+    const name = weekData(w + 1).size[1].replace(/^(\d+ )?(quả|củ|cây|bắp)? ?/, '').replace(/ (to|nhỏ)$/, '');
+    assert.ok(!DAYS[w][5].toLowerCase().includes(name), `tuần ${w}: lộ "${name}"`);
+  }
+});
+
+test('Em thì thầm: chưa chọn anh/chị thì em không gọi "con"', () => {
+  assert.equal(C.fill('{Em} chào {anhChi}', C.whisperNames({})), 'Em chào anh chị');
+  assert.equal(C.whisperNames({ siblingRole: 'chi' }).anhChi, 'chị');
+});
+
+test('Sao lưu: gộp openedDays; file cũ không có openedDays vẫn khôi phục được', () => {
+  const cur = normalize(cfg({ openedDays: [85, 87], updatedAt: 10 }));
+  const file = makeBackup(normalize(cfg({ openedDays: [86, 87], updatedAt: 5 })));
+  assert.deepEqual(mergeBackup(cur, file).openedDays, [85, 86, 87]);
+  delete file.data.openedDays;
+  assert.deepEqual(mergeBackup(cur, file).openedDays, [85, 87]);
 });
 
 /* ---------------------------------------------------------------- 13. Sao lưu */
