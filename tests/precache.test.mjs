@@ -18,7 +18,7 @@ function walk(dir) {
   });
 }
 
-const runtimeFiles = ['index.html', 'manifest.json', 'em-be.html', 'em-be.webmanifest', ...['css', 'js', 'data', 'assets', 'em-be'].flatMap(walk)]
+const runtimeFiles = ['index.html', 'manifest.json', 'em-be.html', 'em-be.webmanifest', 'tieng-anh.html', 'tieng-anh.webmanifest', ...['css', 'js', 'data', 'assets', 'em-be', 'tieng-anh'].flatMap(walk)]
   .filter((f) => !/\.(txt|md)$|\.DS_Store$/.test(f));
 
 test('PRECACHE có đủ mọi file chạy ứng dụng', () => {
@@ -36,7 +36,7 @@ test('Chỉ dùng đường dẫn tương đối', () => {
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const manifest = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
   const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-  const extra = ['em-be.html', 'em-be/em-be.css', 'em-be.webmanifest'].map((f) => [f, read(f)]);
+  const extra = ['em-be.html', 'em-be/em-be.css', 'em-be.webmanifest', 'tieng-anh.html', 'tieng-anh/tieng-anh.css', 'tieng-anh.webmanifest'].map((f) => [f, read(f)]);
   for (const [name, src] of [['index.html', html], ['style.css', css], ['manifest.json', manifest], ...extra]) {
     const abs = [...src.matchAll(/(?:href|src|url)\s*[=(:]\s*["']?(\/[^/"')][^"')]*)/g)].map((m) => m[1]);
     assert.deepEqual(abs, [], `${name} có đường dẫn tuyệt đối: ${abs}`);

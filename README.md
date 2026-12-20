@@ -6,7 +6,9 @@ Không cần đăng nhập, không máy chủ, không quảng cáo, không thu t
 - Yêu cầu chi tiết: [`requirement.md`](requirement.md)
 - Hướng dẫn đưa lên GitHub Pages và cài lên iPad: [`DEPLOY.md`](DEPLOY.md)
 
-> Kho này còn có một **trang độc lập** không liên quan tới việc học Toán: [`em-be.html`](em-be.html) – **"Hành trình của em"**, dòng thời gian em bé lớn lên trong bụng mẹ theo từng tuần cho anh/chị nhỏ theo dõi (xem mục [Trang "Hành trình của em"](#trang-hành-trình-của-em)).
+> Kho này còn có hai **trang độc lập** không liên quan tới việc học Toán:
+> - [`tieng-anh.html`](tieng-anh.html) – **"Ôn Tiếng Anh lớp 2"**, nghe tiếng Việt rồi viết từ và câu tiếng Anh ra giấy (xem mục [Trang "Ôn Tiếng Anh lớp 2"](#trang-ôn-tiếng-anh-lớp-2)).
+> - [`em-be.html`](em-be.html) – **"Hành trình của em"**, dòng thời gian em bé lớn lên trong bụng mẹ theo từng tuần cho anh/chị nhỏ theo dõi (xem mục [Trang "Hành trình của em"](#trang-hành-trình-của-em)).
 
 ## Tính năng
 
@@ -119,6 +121,21 @@ Trang độc lập `em-be.html` (cùng cấp `index.html`), mã trong thư mục
 - Kiểm thử: `tests/em-be.test.mjs` (tính tuần, mốc sinh nhật, trạng thái mốc, kiểm tra ngày nhập, nội dung an toàn cho trẻ, sao lưu, tính độc lập với ứng dụng Toán, service worker).
 - Biểu tượng: `python3 tools/make-em-be-icons.py`.
 - Cập nhật trang Em bé cũng phải **tăng `CACHE_VERSION`** trong `service-worker.js` (dùng chung) và `EMB_VERSION` trong `em-be/js/main.js`.
+
+## Trang "Ôn Tiếng Anh lớp 2"
+
+Trang độc lập `tieng-anh.html` (cùng cấp `index.html`), mã trong thư mục `tieng-anh/`. Chỉ dùng chung file font và service worker; dữ liệu lưu ở khoá `ta2:data`. Yêu cầu: [`requirement/20261220_tu-vung-tieng-anh.md`](requirement/20261220_tu-vung-tieng-anh.md).
+
+| Bài | Nội dung |
+|---|---|
+| ✏️ Từ vựng | 20 trong 24 từ của Unit 1–8, mỗi từ 1 phút, cả bài 20 phút. Từ vắng mặt lần trước chắc chắn có ở lần sau; từ bé tự chấm ✗ được ưu tiên |
+| 📝 Câu | 5 trong 48 câu, thuộc 5 unit khác nhau, mỗi câu 3 phút, cả bài 15 phút |
+
+- Khi làm bài chỉ hiện và đọc tiếng Việt. Hết giờ một mục thì chuông kêu và tự sang mục sau. Đi lùi để xem lại thì đồng hồ của mục đang làm tạm dừng, đồng hồ cả bài vẫn chạy. Cuối bài hiện đáp án để bé tự chấm ✓ / ✗ (không bắt buộc).
+- **Sửa nội dung**: chỉ sửa `tieng-anh/js/content.js`, **không đổi `id`** đã phát hành. Nội dung lấy từ giáo án trên mạng, **cần đối chiếu với sách của bé**. Thêm hoặc bớt từ, câu thì sửa số lượng trong `tests/tieng-anh.test.mjs`.
+- Luật giờ ở `tieng-anh/js/timer.js`, cách chọn đề ở `tieng-anh/js/picker.js` (hàm thuần, kiểm thử trong `tests/tieng-anh.test.mjs`).
+- Biểu tượng: `python3 tools/make-tieng-anh-icons.py`.
+- Cập nhật trang này cũng phải **tăng `CACHE_VERSION`** trong `service-worker.js` (dùng chung) và `TA_VERSION` trong `tieng-anh/js/main.js`.
 
 ## Giấy phép
 

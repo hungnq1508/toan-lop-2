@@ -1,13 +1,13 @@
 /**
  * Service worker – cho phép chạy KHÔNG CẦN MẠNG sau lần tải đầu.
- * Dùng chung cho hai trang cùng thư mục: ứng dụng Toán (index.html) và
- * trang độc lập "Hành trình của em" (em-be.html).
+ * Dùng chung cho ba trang cùng thư mục: ứng dụng Toán (index.html) và hai trang độc lập
+ * "Hành trình của em" (em-be.html), "Ôn Tiếng Anh lớp 2" (tieng-anh.html).
  *
  * ⚠️ MỖI LẦN CẬP NHẬT MÃ NGUỒN: tăng CACHE_VERSION để iPad nhận bản mới.
  * Thêm file mới (js, json, ảnh, âm thanh…) thì thêm vào PRECACHE
  * (chạy `npm test` để kiểm tra danh sách không thiếu/thừa file).
  */
-const CACHE_VERSION = 'v2.1.0-em-be-1.1.0';
+const CACHE_VERSION = 'v2.1.0-em-be-1.1.0-tieng-anh-1.0.0';
 const CACHE_NAME = `toan-lop-2-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -84,6 +84,22 @@ const PRECACHE = [
   './em-be/icons/icon-192.png',
   './em-be/icons/icon-512.png',
   './em-be/icons/icon-512-maskable.png',
+  // Trang độc lập "Ôn Tiếng Anh lớp 2"
+  './tieng-anh.html',
+  './tieng-anh.webmanifest',
+  './tieng-anh/tieng-anh.css',
+  './tieng-anh/js/main.js',
+  './tieng-anh/js/content.js',
+  './tieng-anh/js/picker.js',
+  './tieng-anh/js/timer.js',
+  './tieng-anh/js/view.js',
+  './tieng-anh/js/store.js',
+  './tieng-anh/js/sound.js',
+  './tieng-anh/js/speech.js',
+  './tieng-anh/icons/apple-touch-icon.png',
+  './tieng-anh/icons/icon-192.png',
+  './tieng-anh/icons/icon-512.png',
+  './tieng-anh/icons/icon-512-maskable.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -110,7 +126,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
-  // Mở trang: trả đúng trang được mở (index.html hoặc em-be.html) từ bộ nhớ đệm;
+  // Mở trang: trả đúng trang được mở (index.html, em-be.html hoặc tieng-anh.html) từ bộ nhớ đệm;
   // trang lạ thì lấy từ mạng, mất mạng thì về ứng dụng Toán.
   if (req.mode === 'navigate') {
     event.respondWith(
