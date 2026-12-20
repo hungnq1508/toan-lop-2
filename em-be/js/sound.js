@@ -50,6 +50,11 @@ const SOUNDS = {
   tap: () => tone(660, 0, 0.08, { type: 'triangle', vol: 0.3 }),
   // Mở quà: chuỗi nốt đi lên lấp lánh
   gift: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.35, { type: 'triangle', vol: 0.4 })),
+  // Mở quà nhỏ của ngày: hai nốt "ting"
+  ting: () => {
+    tone(988, 0, 0.12, { type: 'triangle', vol: 0.35 });
+    tone(1319, 0.09, 0.3, { type: 'triangle', vol: 0.35 });
+  },
   // Chưa mở được: hai nốt nhẹ đi xuống
   nope: () => {
     tone(440, 0, 0.14, { type: 'sine', vol: 0.3 });

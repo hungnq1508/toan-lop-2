@@ -7,7 +7,7 @@
  * Thêm file mới (js, json, ảnh, âm thanh…) thì thêm vào PRECACHE
  * (chạy `npm test` để kiểm tra danh sách không thiếu/thừa file).
  */
-const CACHE_VERSION = 'v2.1.0-em-be-1.1.0-tieng-anh-1.1.1';
+const CACHE_VERSION = 'v2.1.0-em-be-1.2.0-tieng-anh-1.1.1';
 const CACHE_NAME = `toan-lop-2-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -77,6 +77,7 @@ const PRECACHE = [
   './em-be/js/calc.js',
   './em-be/js/store.js',
   './em-be/js/weeks.js',
+  './em-be/js/days.js',
   './em-be/js/art.js',
   './em-be/js/sound.js',
   './em-be/js/speech.js',

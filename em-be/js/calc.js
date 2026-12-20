@@ -236,6 +236,32 @@ export function buildTimeline(cfg, today, holidays) {
   };
 }
 
+/** Khoá lưu "đã mở" của một mốc ngày = số ngày tuổi của em (đổi ngày dự sinh vẫn đúng nội dung). */
+export const dayKey = (week, d) => week * 7 + d;
+
+/**
+ * Sáu mốc ngày nằm giữa mốc tuần `week` và tuần sau (bản 1.2.0).
+ * Bỏ: ngày trước ngày bắt đầu, ngày sau khi em chào đời, ngày sinh nhật con (đã có mốc riêng).
+ * @param {object} m  kết quả buildTimeline
+ * @returns {Array<{id,kind:'day',key,day,week,d,phase,state:'past'|'today'|'future',locked,daysUntil,labels}>}
+ */
+export function daysOfWeek(m, week, today) {
+  const host = m.items.find((it) => it.kind === 'week' && it.week === week);
+  if (!host) return [];
+  const out = [];
+  for (let d = 1; d <= 6; d++) {
+    const day = weekStartDay(m.g.zero, week) + d;
+    if (day < m.g.start || (m.born != null && day > m.born) || m.birthday?.day === day) continue;
+    const state = m.born != null || day < today ? 'past' : day === today ? 'today' : 'future';
+    const key = dayKey(week, d);
+    out.push({
+      id: `d${key}`, kind: 'day', key, day, week, d, phase: phaseOf(week), state,
+      locked: state === 'future', daysUntil: day - today, labels: host.labels.filter((h) => h.day === day),
+    });
+  }
+  return out;
+}
+
 /* ---------------------------------------------------------------- Kiểm tra dữ liệu nhập */
 
 /** @returns {string|null} câu báo lỗi, hợp lệ → null */
@@ -320,6 +346,12 @@ export function names(cfg) {
   const em = (cfg?.nickname || '').trim() || 'em';
   const anhChi = cfg?.siblingRole === 'anh' ? 'anh' : cfg?.siblingRole === 'chi' ? 'chị' : 'con';
   return { em, anhChi };
+}
+
+/** Tên gọi trong lời "em thì thầm": chưa chọn anh/chị thì em gọi "anh chị" (không gọi "con"). */
+export function whisperNames(cfg) {
+  const n = names(cfg);
+  return n.anhChi === 'con' ? { ...n, anhChi: 'anh chị' } : n;
 }
 
 /** Điền {em} {Em} {anhChi} {AnhChi} vào câu. */

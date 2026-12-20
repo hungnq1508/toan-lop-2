@@ -21,6 +21,7 @@ export const DEFAULTS = Object.freeze({
   specialDays: [], // [{ id, date, title, icon }]
   born: null, // { date, weightG|null, lengthCm|null }
   openedWeeks: [], // tuần đã mở quà (0 = ngày đầu tiên, 99 = ngày em chào đời)
+  openedDays: [], // mốc ngày đã mở (số ngày tuổi của em, xem dayKey trong calc.js)
   greetedBirthday: null, // 'YYYY-MM-DD' đã hiện màn hình chúc mừng sinh nhật
   sound: true,
   updatedAt: 0,
@@ -29,6 +30,7 @@ export const DEFAULTS = Object.freeze({
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const ymd = (v) => (typeof v === 'string' && YMD.test(v) ? v : null);
+const ints = (v) => (Array.isArray(v) ? [...new Set(v.filter(Number.isInteger))].sort((a, b) => a - b) : []);
 const int = (v) => (Number.isInteger(v) ? v : null);
 
 /** Đưa dữ liệu bất kỳ (có thể hỏng) về đúng cấu trúc. */
@@ -52,7 +54,8 @@ export function normalize(raw) {
           .map((s) => ({ id: String(s.id), date: s.date, title: str(s.title, 40), icon: str(s.icon, 8) || '⭐' }))
       : [],
     born: born && ymd(born.date) ? { date: born.date, weightG: int(born.weightG), lengthCm: int(born.lengthCm) } : null,
-    openedWeeks: Array.isArray(r.openedWeeks) ? [...new Set(r.openedWeeks.filter(Number.isInteger))].sort((a, b) => a - b) : [],
+    openedWeeks: ints(r.openedWeeks),
+    openedDays: ints(r.openedDays),
     greetedBirthday: ymd(r.greetedBirthday),
     sound: r.sound !== false,
     updatedAt: Number.isFinite(r.updatedAt) ? r.updatedAt : 0,
@@ -119,7 +122,7 @@ const SETTING_KEYS = ['startDate', 'dueDate', 'childBirthday', 'birthdayWish', '
 /**
  * Gộp file sao lưu vào dữ liệu đang có (hàm thuần).
  * - Cài đặt: lấy theo file nếu file mới hơn (updatedAt), hoặc máy chưa có ngày bắt đầu.
- * - openedWeeks: hợp hai bên. specialDays: gộp theo id (bên mới hơn thắng khi trùng id).
+ * - openedWeeks, openedDays: hợp hai bên. specialDays: gộp theo id (bên mới hơn thắng khi trùng id).
  * @throws {Error} file không phải sao lưu của trang Em bé, hoặc từ phiên bản mới hơn.
  */
 export function mergeBackup(current, file) {
@@ -136,6 +139,7 @@ export function mergeBackup(current, file) {
     out.updatedAt = inc.updatedAt;
   }
   out.openedWeeks = [...new Set([...cur.openedWeeks, ...inc.openedWeeks])].sort((a, b) => a - b);
+  out.openedDays = ints([...cur.openedDays, ...inc.openedDays]);
   const byId = new Map();
   const [older, newer] = fileWins ? [cur, inc] : [inc, cur];
   for (const s of older.specialDays) byId.set(s.id, s);
