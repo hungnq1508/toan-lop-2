@@ -12,7 +12,7 @@ import * as store from './store.js';
 import { play, unlock, setEnabled } from './sound.js';
 import { speak, stopSpeaking, canSpeak, onVoices, setViVoice, viVoices, currentViVoice } from './speech.js';
 
-export const TA_VERSION = '1.1.0';
+export const TA_VERSION = '1.1.1';
 
 const TICK_MS = 200;
 const TAP_LOCK_MS = 600; // bấm nhanh hai lần chỉ tính một lần
@@ -130,7 +130,7 @@ function openVoices() {
     <div class="voices">${viVoices()
       .map((v) => `<button class="btn voice" data-uri="${esc(v.uri)}" aria-pressed="${v.uri === currentViVoice()}">🔊 ${esc(v.name)}</button>`)
       .join('')}</div>
-    <p class="hint">Muốn có thêm giọng hoặc giọng rõ hơn (Nâng cao), bố mẹ tải tại: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt, rồi mở lại trang.</p>
+    <p class="hint">Muốn có thêm giọng hoặc giọng rõ hơn (Nâng cao), bố mẹ tải tại: Cài đặt → Trợ năng → Đọc &amp; Nói (máy cũ: Nội dung được đọc) → Giọng nói → Tiếng Việt, rồi mở lại trang.</p>
     <div class="row"><button class="btn btn-main" data-close>Xong</button></div>
   </div>`;
   el.addEventListener('click', (e) => {
@@ -150,7 +150,7 @@ function openVoices() {
   el.querySelector('.dialog').focus();
 }
 
-const VOICE_HINT = 'Máy chưa có giọng đọc tiếng Việt, con vẫn làm bài bằng chữ được. Bố mẹ tải giọng tại: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt.';
+const VOICE_HINT = 'Máy chưa có giọng đọc tiếng Việt, con vẫn làm bài bằng chữ được. Bố mẹ tải giọng tại: Cài đặt → Trợ năng → Đọc &amp; Nói (máy cũ: Nội dung được đọc) → Giọng nói → Tiếng Việt.';
 
 function home() {
   const card = (type) => {

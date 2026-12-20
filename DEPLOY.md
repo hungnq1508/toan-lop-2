@@ -117,7 +117,7 @@ Trang này nằm chung kho nhưng **không liên quan** tới ứng dụng học
 ## Phần 7c. Trang "Ôn Tiếng Anh lớp 2" (trang độc lập)
 1. Trên iPad, mở Safari, vào địa chỉ `https://<tên-tài-khoản>.github.io/toan-lop-2/tieng-anh.html`.
 2. Bấm nút **Chia sẻ** → **Thêm vào Màn hình chính** → tên gợi ý là **Tiếng Anh** → **Thêm**. Biểu tượng nền xanh lá, có chữ "Abc" và bút chì.
-3. Tải giọng đọc: **Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt**. Có thêm giọng **Tiếng Anh** thì phần đáp án có nút 🔊 nghe từ. Giọng khó nghe thì tải thêm giọng khác hoặc bản **Nâng cao** ở đúng mục này, mở lại trang, rồi chọn ở nút **🗣️ Giọng đọc** trên trang chủ.
+3. Tải giọng đọc: **Cài đặt → Trợ năng → Đọc & Nói (máy cũ: Nội dung được đọc) → Giọng nói → Tiếng Việt**. Có thêm giọng **Tiếng Anh** thì phần đáp án có nút 🔊 nghe từ. Giọng khó nghe thì tải thêm giọng khác hoặc bản **Nâng cao** ở đúng mục này, mở lại trang, rồi chọn ở nút **🗣️ Giọng đọc** trên trang chủ.
 4. Trang tự giữ màn hình sáng khi bé làm bài. Nếu iPad cũ hơn iPadOS 18.4: **Cài đặt → Màn hình & Độ sáng → Tự động khoá** → chọn từ 5 phút trở lên.
 5. Lịch sử của trang này chỉ dùng để chọn đề lần sau, không cần sao lưu.
 
@@ -130,7 +130,7 @@ Trang này nằm chung kho nhưng **không liên quan** tới ứng dụng học
 | Trang hiện nhưng **mất màu, mất hình** | Mã dùng đường dẫn bắt đầu bằng `/` thay vì `./` | Báo đội phát triển đổi sang đường dẫn tương đối |
 | iPad vẫn hiện **bản cũ** | Bộ nhớ đệm của service worker | Đóng hẳn ứng dụng rồi mở lại; nếu vẫn cũ, báo đội phát triển tăng `CACHE_VERSION` |
 | **Không có âm thanh** | iPad đang tắt tiếng, hoặc chưa chạm màn hình lần nào | Bật tiếng, tăng âm lượng; bấm nút **Bắt đầu học** để mở khóa âm thanh |
-| Giọng đọc không phải tiếng Việt | iPad chưa có giọng tiếng Việt | iPad: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng |
+| Giọng đọc không phải tiếng Việt | iPad chưa có giọng tiếng Việt | iPad: Cài đặt → Trợ năng → Đọc & Nói (máy cũ: Nội dung được đọc) → Giọng nói → Tiếng Việt → tải giọng |
 | **Mất lịch sử** | Đã xóa dữ liệu trình duyệt hoặc mở bằng trình duyệt/biểu tượng khác | Mở đúng biểu tượng cũ; khôi phục từ file sao lưu (Phần 7) |
 | Mở `em-be.html` nhưng lại ra **ứng dụng Toán** | iPad còn service worker của bản cũ (trước khi có trang Em bé) | Mở ứng dụng Học Toán một lần cho nó nhận bản mới, đóng hẳn rồi mở lại trang Em bé |
 | Tab **Actions** báo ❌ | Lỗi khi GitHub dựng trang | Kiểm tra kho có file `.nojekyll` ở gốc; bấm vào lần chạy lỗi → **Re-run jobs** |
