@@ -132,6 +132,7 @@ Trang độc lập `tieng-anh.html` (cùng cấp `index.html`), mã trong thư m
 | 📝 Câu | 5 trong 48 câu, thuộc 5 unit khác nhau, mỗi câu 3 phút, cả bài 15 phút |
 
 - Khi làm bài chỉ hiện và đọc tiếng Việt. Hết giờ một mục thì chuông kêu và tự sang mục sau. Đi lùi để xem lại thì đồng hồ của mục đang làm tạm dừng, đồng hồ cả bài vẫn chạy. Cuối bài hiện đáp án để bé tự chấm ✓ / ✗ (không bắt buộc).
+- Từ bản 1.1.0: nút **🗣️ Giọng đọc** ở trang chủ để nghe thử và chọn giọng tiếng Việt có trên máy, lựa chọn được nhớ cho lần sau (`viVoice` trong `ta2:data`).
 - **Sửa nội dung**: chỉ sửa `tieng-anh/js/content.js`, **không đổi `id`** đã phát hành. Nội dung lấy từ giáo án trên mạng, **cần đối chiếu với sách của bé**. Thêm hoặc bớt từ, câu thì sửa số lượng trong `tests/tieng-anh.test.mjs`.
 - Luật giờ ở `tieng-anh/js/timer.js`, cách chọn đề ở `tieng-anh/js/picker.js` (hàm thuần, kiểm thử trong `tests/tieng-anh.test.mjs`).
 - Biểu tượng: `python3 tools/make-tieng-anh-icons.py`.

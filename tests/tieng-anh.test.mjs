@@ -11,6 +11,7 @@ import { pickWords, pickSentences } from '../tieng-anh/js/picker.js';
 import * as T from '../tieng-anh/js/timer.js';
 import { itemView, resultRows, score, toSpeech } from '../tieng-anh/js/view.js';
 import { normalize } from '../tieng-anh/js/store.js';
+import { chooseVoice, voiceOptions } from '../tieng-anh/js/speech.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -226,7 +227,7 @@ test('Làm tiếp bài dở: lưu rồi đọc lại đúng mục, đúng giờ;
 });
 
 test('Dữ liệu hỏng về mặc định, lịch sử giữ 50 bài gần nhất', () => {
-  const empty = { v: 1, sound: true, voice: true, session: null, history: [] };
+  const empty = { v: 1, sound: true, voice: true, viVoice: null, session: null, history: [] };
   const good = T.start('word', ids20, 0);
   for (const bad of [null, 5, 'x', [], { session: [], history: {} }, { history: [null, { type: 'toString', ids: [] }] }]) {
     assert.deepEqual(normalize(bad), empty);
@@ -263,6 +264,19 @@ test('Màn hình Làm bài không có tiếng Anh, id hay tên unit', () => {
 test('Giọng đọc: có ghi chú, bỏ ngoặc và gạch đầu dòng', () => {
   assert.equal(toSpeech(['mì ống (mì Ý)']), 'mì ống, mì Ý');
   assert.equal(toSpeech(['– Có con cáo nào không?', '– Có.']), 'Có con cáo nào không? Có.');
+});
+
+test('Chọn giọng: nhớ giọng đã chọn, mất giọng thì về mặc định, không lẫn thứ tiếng khác', () => {
+  const v = (voiceURI, name, lang, def = false) => ({ voiceURI, name, lang, default: def });
+  const all = [v('e', 'Samantha', 'en-US', true), v('a', 'Linh', 'vi-VN'), v('b', 'Linh', 'vi_VN'), v('x', 'Khác', 'vil-XX')];
+  assert.equal(chooseVoice(all, 'vi').voiceURI, 'a');
+  assert.equal(chooseVoice(all, 'vi', 'b').voiceURI, 'b');
+  assert.equal(chooseVoice(all, 'vi', 'đã gỡ').voiceURI, 'a');
+  assert.equal(chooseVoice(all, 'vi', 'e').voiceURI, 'a');
+  assert.equal(chooseVoice([], 'vi', 'a'), null);
+  assert.deepEqual(voiceOptions(all, 'vi'), [{ uri: 'a', name: 'Linh' }, { uri: 'b', name: 'Linh (2)' }]);
+  assert.equal(normalize({ viVoice: 'b' }).viVoice, 'b');
+  assert.equal(normalize({ viVoice: 5 }).viVoice, null);
 });
 
 test('Kết quả: đúng thứ tự, đủ Việt – Anh, nhãn chưa làm tới, điểm chỉ hiện khi chấm hết', () => {

@@ -42,6 +42,7 @@ export function normalize(raw) {
     v: DATA_V,
     sound: r.sound !== false,
     voice: r.voice !== false,
+    viVoice: typeof r.viVoice === 'string' ? r.viVoice : null, // voiceURI đã chọn, null = giọng mặc định của máy
     session: cleanSession(r.session),
     history: (Array.isArray(r.history) ? r.history : []).map(cleanEntry).filter(Boolean).slice(-MAX_HISTORY),
   };

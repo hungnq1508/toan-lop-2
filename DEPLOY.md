@@ -117,7 +117,7 @@ Trang này nằm chung kho nhưng **không liên quan** tới ứng dụng học
 ## Phần 7c. Trang "Ôn Tiếng Anh lớp 2" (trang độc lập)
 1. Trên iPad, mở Safari, vào địa chỉ `https://<tên-tài-khoản>.github.io/toan-lop-2/tieng-anh.html`.
 2. Bấm nút **Chia sẻ** → **Thêm vào Màn hình chính** → tên gợi ý là **Tiếng Anh** → **Thêm**. Biểu tượng nền xanh lá, có chữ "Abc" và bút chì.
-3. Tải giọng đọc: **Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt**. Có thêm giọng **Tiếng Anh** thì phần đáp án có nút 🔊 nghe từ.
+3. Tải giọng đọc: **Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt**. Có thêm giọng **Tiếng Anh** thì phần đáp án có nút 🔊 nghe từ. Giọng khó nghe thì tải thêm giọng khác hoặc bản **Nâng cao** ở đúng mục này, mở lại trang, rồi chọn ở nút **🗣️ Giọng đọc** trên trang chủ.
 4. Trang tự giữ màn hình sáng khi bé làm bài. Nếu iPad cũ hơn iPadOS 18.4: **Cài đặt → Màn hình & Độ sáng → Tự động khoá** → chọn từ 5 phút trở lên.
 5. Lịch sử của trang này chỉ dùng để chọn đề lần sau, không cần sao lưu.
 
