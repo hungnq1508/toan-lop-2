@@ -1,6 +1,6 @@
 /**
  * Trang "Ôn Tiếng Anh lớp 2" – giọng đọc (Web Speech API).
- * (iPad: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt)
+ * (iPad: Cài đặt → Trợ năng → Đọc & Nói (máy cũ: Nội dung được đọc) → Giọng nói → Tiếng Việt)
  */
 
 const synth = globalThis.speechSynthesis ?? null;
